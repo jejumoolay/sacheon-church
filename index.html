@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사천교회</title>
+<meta name="claude:search" content="영천 사천교회의 홈페이지입니다. 교회 소개와 비전, 계절별 예배 시간, 이번 주 교회소식, 최근 주일설교, 섬기는 분들, 교회 연혁, 사진 앨범, 오시는 길을 한 페이지에 담았습니다. 붉은 벽돌 예배당 사진과 따뜻한 벽돌색, 하늘색으로 꾸민 교회 웹사이트입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1714,#f3ece7);--mute:light-dark(#6b605a,#b5a89f);
+--brick:light-dark(#8e3220,#b8513b);--brick-d:#5e1f13;--stone:light-dark(#f3eee9,#221a17);--line:light-dark(#e4dbd3,#3a2e29);
+--sky:light-dark(#1f6fb5,#7db8ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;line-height:1.15;margin:0}
+h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:clamp(56px,8vw,96px) 0}
+.lead{color:var(--mute);max-width:640px;margin-bottom:36px}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--brick-d);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Gowun Batang",serif;font-size:22px;font-weight:700;flex:none}
+.logo svg{width:22px;height:28px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;color:#f4ddd6}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
+@media(max-width:760px){header .wrap{height:auto;flex-wrap:wrap;gap:0;padding-top:10px}nav{width:100%;margin:0 -12px}}
+
+/* hero */
+.hero{position:relative;color:#fff;min-height:min(78vh,720px);display:flex;align-items:flex-end;padding:0;background:#2a1a14}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,14,8,.15) 0%,rgba(40,14,8,.35) 45%,rgba(40,14,8,.88) 100%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-top:140px;padding-bottom:48px}
+.hero small{display:block;font-size:16px;opacity:.9;margin-bottom:10px}
+.hero h1{font-size:clamp(36px,6.4vw,64px);max-width:820px}
+.hero .verse{font-family:"Gowun Batang",serif;font-size:clamp(17px,2vw,20px);max-width:620px;margin:18px 0 28px;opacity:.95}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;background:#fff;color:var(--brick-d)}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+
+/* quick strip */
+.strip{background:var(--brick);color:#fff;padding:0}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip div{padding:22px 16px;border-left:1px solid rgba(255,255,255,.18)}
+.strip div:first-child{border-left:0;padding-left:0}
+.strip b{display:block;font-family:"Gowun Batang",serif;font-size:clamp(24px,3vw,32px);line-height:1.1}
+.strip span{font-size:14px;opacity:.88}
+@media(max-width:760px){.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div{padding:18px 12px}.strip div:nth-child(3){border-left:0;padding-left:0}.strip div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.18)}}
+
+/* worship */
+.wgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+tr.main td{background:color-mix(in srgb,var(--brick) 9%,transparent)}
+tr.main td:not(:first-child){color:var(--brick);font-weight:700;font-size:17px}
+td.place{color:var(--mute);font-size:14px}
+.now{display:inline-block;margin-top:14px;font-size:14px;color:var(--mute)}
+.now b{color:var(--brick)}
+.dept{background:var(--stone);border-radius:14px;padding:24px}
+.dept ul{list-style:none;margin:0;padding:0}
+.dept li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dept li:last-child{border:0}
+.dept li span:last-child{color:var(--mute);text-align:right}
+
+/* news */
+.news{background:var(--stone)}
+.ngrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.ngrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border-radius:16px;padding:28px}
+.card .date{font-size:14px;color:var(--brick);font-weight:700;margin-bottom:6px}
+.theme{font-family:"Gowun Batang",serif;font-size:19px;padding:14px 18px;background:color-mix(in srgb,var(--sky) 10%,transparent);border-radius:10px;margin:14px 0 18px}
+.nlist{list-style:none;margin:0;padding:0}
+.nlist li{padding:10px 0 10px 18px;border-top:1px solid var(--line);position:relative;font-size:15.5px}
+.nlist li::before{content:"";position:absolute;left:2px;top:20px;width:6px;height:6px;border-radius:50%;background:var(--brick)}
+.nlist li b{color:var(--brick);font-weight:700;margin-right:6px}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:700;color:var(--sky);text-decoration:none}
+.more:hover{text-decoration:underline}
+.side{display:flex;flex-direction:column;gap:20px}
+.live{background:var(--brick-d);color:#fff}
+.live .btn{margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5a4a;margin-right:8px;vertical-align:middle}
+
+/* sermons */
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+@media(max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.serm{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);text-decoration:none}
+.serm:hover h3{color:var(--brick)}
+.serm .d{font-size:14px;color:var(--mute);padding-top:4px}
+.serm h3{font-size:20px;margin:0 0 2px}
+.serm span{font-size:14px;color:var(--sky);font-weight:500}
+
+/* pastor */
+.pastor{background:var(--brick-d);color:#fff}
+.pgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
+@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr);gap:28px}.pgrid img{max-width:260px}}
+.pgrid img{border-radius:16px;width:100%;aspect-ratio:4/5;object-fit:cover}
+.pastor blockquote{margin:0 0 22px;font-family:"Gowun Batang",serif;font-size:clamp(19px,2.2vw,24px);line-height:1.6}
+.pastor p{color:#f0d9d1}
+.sign{margin-top:18px;font-size:15px;color:#f6e4de}
+.sign b{font-family:"Gowun Batang",serif;font-size:22px;color:#fff;margin-left:6px}
+
+/* vision */
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.vbox{border-top:4px solid var(--brick);padding-top:18px}
+.vbox ol{margin:0;padding-left:20px}
+.vbox li{padding:4px 0}
+.confess{margin-top:44px;background:var(--stone);border-radius:16px;padding:clamp(24px,4vw,40px);font-family:"Gowun Batang",serif;font-size:18px;line-height:1.85}
+.confess h3{font-size:22px;margin-bottom:12px}
+.ethic{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ethic span{padding:8px 16px;border-radius:999px;background:var(--brick);color:#fff;font-size:15px}
+
+/* history */
+.history{background:var(--stone)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--brick)}
+.tl li{position:relative;padding:0 0 22px 24px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--brick)}
+.tl li.big::before{background:var(--brick)}
+.tl b{display:block;font-family:"Gowun Batang",serif;font-size:19px;color:var(--brick)}
+.tl span{font-size:15.5px}
+.pastors .row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;font-size:15px}
+.pastors .bar{height:28px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.pastors .bar i{position:absolute;top:0;bottom:0;background:var(--brick);border-radius:6px}
+.pastors .bar em{position:absolute;right:8px;top:3px;font-style:normal;font-size:13px;color:var(--mute)}
+.pastors .row.cur .bar i{background:var(--sky)}
+.axis{display:flex;justify-content:space-between;margin-left:88px;font-size:13px;color:var(--mute)}
+
+/* album */
+.album-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.album-head .lead{margin:0}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.arrows button:focus-visible{outline:3px solid var(--sky)}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.rail figure{flex:0 0 min(78%,440px);margin:0;scroll-snap-align:start}
+.rail img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--stone)}
+.rail figcaption{font-size:15px;margin-top:10px}
+.rail figcaption span{display:block;font-size:13px;color:var(--mute)}
+
+/* visit */
+.visit{background:var(--brick);color:#fff}
+.vis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:820px){.vis{grid-template-columns:minmax(0,1fr)}}
+.visit dl{margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px 16px;font-size:16px}
+.visit dt{opacity:.8}
+.visit dd{margin:0}
+.note{font-size:13px;opacity:.8;margin-top:18px}
+.links{display:grid;gap:10px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 20px;border-radius:12px;background:rgba(255,255,255,.1);text-decoration:none;font-weight:500}
+.links a:hover,.links a:focus-visible{background:rgba(255,255,255,.2);outline:none}
+/* staff */
+.staff .lead{margin-bottom:28px}
+.sgrp{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line);align-items:baseline}
+.sgrp:last-child{border-bottom:1px solid var(--line)}
+.sgrp h3{font-size:19px;margin:0;color:var(--brick)}
+.names{display:flex;flex-wrap:wrap;gap:10px}
+.names span{padding:8px 16px;border-radius:999px;background:var(--stone);font-size:16px}
+.names span small{color:var(--mute);font-size:13px;margin-right:6px}
+.sgrp.lead-row .names span{background:var(--brick);color:#fff}
+.sgrp.lead-row .names span small{color:#f4d3ca}
+@media(max-width:600px){.sgrp{grid-template-columns:minmax(0,1fr);gap:10px}}
+footer{background:#2a120c;color:#d9bfb6;padding:28px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 22 28" fill="currentColor" aria-hidden="true"><rect x="9" y="0" width="4" height="28" rx="1"/><rect x="2" y="7" width="18" height="4" rx="1"/></svg>사천교회</a>
+    <nav aria-label="주 메뉴">
+      <a href="#worship">예배안내</a><a href="#news">교회소식</a><a href="#sermons">말씀</a><a href="#about">교회소개</a><a href="#staff">섬기는 분들</a><a href="#history">연혁</a><a href="#album">앨범</a><a href="#visit">오시는 길</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <img src="img/hero.jpg" alt="사천교회 본당에서 성도들이 함께 예배드리는 모습">
+  <div class="wrap">
+    <small>1935년 설립 · 경상북도 영천시 화남면</small>
+    <h1>평안과 기쁨을 주는 교회</h1>
+    <p class="verse">“평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라.” <br>요한복음 14:27</p>
+    <div class="btns">
+      <a class="btn" href="#worship">예배 시간 보기</a>
+      <a class="btn ghost" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>주일예배 실시간 방송</a>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <div><b>9시 · 11시</b><span>주일 낮 1부 · 2부 예배</span></div>
+    <div><b>91년</b><span>1935년 5월 15일 설립</span></div>
+    <div><b>1991년</b><span>지금의 새 성전 헌당</span></div>
+    <div><b>매주</b><span>주보 · 교회소식 발행</span></div>
+  </div>
+</div>
+
+<section id="worship">
+  <div class="wrap">
+    <h2>예배안내</h2>
+    <p class="lead">농촌 교회의 하루에 맞춰 새벽기도회와 수요기도회 시간이 계절마다 달라집니다. 주일 예배는 1년 내내 같은 시간입니다.</p>
+    <div class="wgrid">
+      <div>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>예배</th><th>1·2월</th><th>3·11·12월</th><th>4·5·9·10월</th><th>6·7·8월</th><th>장소</th></tr></thead>
+          <tbody id="wtable"></tbody>
+        </table>
+        </div>
+        <p class="now" id="nowmonth"></p>
+      </div>
+      <div class="dept">
+        <h3>부서 · 모임</h3>
+        <ul id="dept"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="news" id="news">
+  <div class="wrap">
+    <h2>이번 주 교회소식</h2>
+    <p class="lead">매주 주보와 함께 올라오는 교회소식입니다. 지난 소식과 주보 파일은 카페에서 볼 수 있습니다.</p>
+    <div class="ngrid">
+      <article class="card">
+        <div class="date">2026년 12월 13일 주일</div>
+        <h3>대림절 셋째 주일 · 성서주일 · 한 영혼 인도주일</h3>
+        <div class="theme">12월은 자기성찰, 절제, 각성훈련의 달입니다</div>
+        <ul class="nlist" id="nlist"></ul>
+        <a class="more" href="https://cafe.daum.net/dpljh15/9Fa7" target="_blank" rel="noopener">지난 교회소식 모두 보기 →</a>
+      </article>
+      <div class="side">
+        <div class="card live">
+          <h3><span class="dot"></span>주일예배 실시간 방송</h3>
+          <p>현장에 오지 못하시는 분들을 위해 매주 주일예배를 유튜브로 생중계합니다.</p>
+          <a class="btn" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener">12월 13일 예배 다시 보기</a>
+          <a class="more" style="color:#ffd9cf" href="https://cafe.daum.net/dpljh15/9GKT" target="_blank" rel="noopener">교회영상 모음 →</a>
+        </div>
+        <div class="card">
+          <div class="date">주보</div>
+          <h3>2026년 12월 13일 주보</h3>
+          <p style="color:var(--mute);font-size:15px">매주 금요일 즈음 한글(hwp) 파일로 올라옵니다.</p>
+          <a class="more" href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">주보 내려받기 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sermons">
+  <div class="wrap">
+    <h2>주일 말씀</h2>
+    <p class="lead">정연태 위임목사의 최근 주일설교입니다. 제목을 누르면 카페의 설교 영상 게시판으로 이동합니다.</p>
+    <div class="sgrid" id="serm"></div>
+    <a class="more" href="https://cafe.daum.net/dpljh15/9Ig3" target="_blank" rel="noopener">주일설교 동영상 전체 보기 →</a>
+  </div>
+</section>
+
+<section class="pastor" id="about">
+  <div class="wrap pgrid">
+    <img src="img/pastor.jpg" alt="정연태 위임목사">
+    <div>
+      <h2>담임목사 인사</h2>
+      <blockquote>“말씀의 능력으로 나와 가족과 동네와 영천시로, 세상 속으로 점점 나아가기를 소원합니다.”</blockquote>
+      <p>지난 세월 동안 변함없이 지켜 주신 하나님의 크신 사랑에 감사드립니다. 우리는 “오직 은혜, 오직 믿음, 오직 성경”의 바탕 위에서 신앙의 대상이신 예수님께 더 집중하고, 예수님을 더 깊이 알며, 말씀으로 날마다 새로워지는 교회가 되기를 소망합니다.</p>
+      <p>사천 들녘에 비전을 심는 마음으로, 교회의 성장과 성도 한 사람 한 사람의 신앙의 성숙을 위해 함께 힘써 나가겠습니다.</p>
+      <div class="sign">사천교회 위임목사<b>정연태</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="staff" id="staff">
+  <div class="wrap">
+    <h2>섬기는 분들</h2>
+    <p class="lead">교회를 위해 함께 섬기는 교역자와 장로, 예배를 돕는 분들입니다.</p>
+    <div id="staffList"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>우리가 바라보는 교회</h2>
+    <p class="lead">사천교회의 목회방향과 성도의 신앙생활입니다.</p>
+    <div class="vgrid">
+      <div class="vbox"><h3>목회방향</h3><ol><li>구령열로 불타는 교회</li><li>기도열로 불타는 교회</li><li>헌신열로 불타는 교회</li><li>사랑열로 불타는 교회</li><li>비전을 간직하는 교회</li></ol></div>
+      <div class="vbox"><h3>사천교우의 신앙생활</h3><ol><li>하나님을 향하여 의롭고 경건하며</li><li>이웃을 향하여 선교하며 나누며 함께 하며</li><li>자신을 향하여 낮아짐과 섬기며</li></ol></div>
+      <div class="vbox"><h3>사천교인의 기도생활</h3><ol><li>내 평생의 기도 (신 34:7)</li><li>바울의 기도 (엡 1:17-19, 3:14-19)</li></ol></div>
+    </div>
+    <div class="confess">
+      <h3>사천교회 공동체 고백</h3>
+      우리는 세상으로부터 부름 받은 그리스도의 몸이 된 하나님의 백성입니다. 우리는 불신자가 오기를 기다리지 않고 그들이 있는 곳으로 찾아가는 사도된 제자입니다. 사천교회 때문에 이 지역이 소망이 되며, 변화된 그리스도인을 만들어 이 사회를 밝게 합시다.
+      <div class="ethic"><span>축복합니다</span><span>사랑합니다</span><span>감사합니다</span><span>고맙습니다</span><span>미안합니다</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="history" id="history">
+  <div class="wrap">
+    <h2>91년의 발자취</h2>
+    <p class="lead">1935년 안두화 선교사와 김달석 장로가 한 가정에서 드린 예배로 시작해, 사천 들녘을 지켜 온 교회입니다.</p>
+    <div class="hgrid">
+      <ol class="tl" id="tl"></ol>
+      <div class="pastors">
+        <h3>역대 담임목사</h3>
+        <div id="pbars"></div>
+        <div class="axis"><span>1965</span><span>1985</span><span>2005</span><span>2026</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="album">
+  <div class="wrap">
+    <div class="album-head">
+      <div><h2>사천교회 앨범</h2><p class="lead">2026년 한 해, 함께 예배하고 배우고 나눈 순간들입니다.</p></div>
+      <div class="arrows"><button type="button" id="prev" aria-label="이전 사진">←</button><button type="button" id="next" aria-label="다음 사진">→</button></div>
+    </div>
+    <div class="rail" id="rail" tabindex="0" aria-label="사진 앨범"></div>
+    <a class="more" href="https://cafe.daum.net/dpljh15/9EsJ" target="_blank" rel="noopener">앨범 전체 보기 →</a>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap vis">
+    <div>
+      <h2>오시는 길</h2>
+      <dl>
+        <dt>주소</dt><dd>경상북도 영천시 화남면 천문로 1223</dd>
+        <dt>전화</dt><dd><a href="tel:0543360501" style="text-decoration:none;font-weight:700">054-336-0501</a></dd>
+        <dt>주일예배</dt><dd>1부 오전 9시 · 2부 오전 11시 · 본당</dd>
+        <dt>오후찬양</dt><dd>오후 3시 · 본당</dd>
+        <dt>수요기도회</dt><dd>저녁 6시 30분 ~ 8시 (계절별)</dd>
+      </dl>
+      <p class="note"><a href="https://map.kakao.com/?q=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%20%EC%98%81%EC%B2%9C%EC%8B%9C%20%ED%99%94%EB%82%A8%EB%A9%B4%20%EC%B2%9C%EB%AC%B8%EB%A1%9C%201223" target="_blank" rel="noopener" style="font-size:15px;font-weight:700">카카오맵에서 길찾기 →</a></p>
+    </div>
+    <div class="links">
+      <a href="https://cafe.daum.net/dpljh15" target="_blank" rel="noopener">사천교회 다음 카페 <span>→</span></a>
+      <a href="https://cafe.daum.net/dpljh15/9GKT" target="_blank" rel="noopener">예배 실시간 방송 · 영상 <span>→</span></a>
+      <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">주보 <span>→</span></a>
+      <a href="https://cafe.daum.net/dpljh15/9GQt" target="_blank" rel="noopener">성경검색 <span>→</span></a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>VISION · 평안과 기쁨을 주는 사천교회</span><span>경북 영천시 화남면 천문로 1223 · 054-336-0501</span></div></footer>
+
+<script>
+{
+const W=[
+ {n:'새벽기도회',t:['06:00','05:30','05:00','04:30'],p:'친교실'},
+ {n:'주일 낮 1부 예배',t:['09:00','09:00','09:00','09:00'],p:'본당',m:1},
+ {n:'주일 낮 2부 예배',t:['11:00','11:00','11:00','11:00'],p:'본당',m:1},
+ {n:'오후 찬양예배',t:['15:00','15:00','15:00','15:00'],p:'본당'},
+ {n:'수요기도회',t:['18:30','19:00','19:30','20:00'],p:'본당'}];
+document.getElementById('wtable').innerHTML=W.map(r=>`<tr class="${r.m?'main':''}"><td>${r.n}</td>${r.t.map(x=>`<td>${x}</td>`).join('')}<td class="place">${r.p}</td></tr>`).join('');
+const mo=new Date().getMonth()+1;
+const col=[1,2].includes(mo)?0:[3,11,12].includes(mo)?1:[4,5,9,10].includes(mo)?2:3;
+document.getElementById('nowmonth').innerHTML=`이번 달(${mo}월) 새벽기도회 <b>${W[0].t[col]}</b> · 수요기도회 <b>${W[4].t[col]}</b>`;
+
+const D=[['아동부','주일 13:15 · 소예배실'],['중·고등부','주일 12:50 · 교육관'],['청년부','주일 17:00 · 청년부실'],['직원예배','주일 08:00 · 목양실'],['권찰예배','금 10:00 · 11–3월 격주'],['목장예배','매월 첫 금요일 · 11–3월']];
+document.getElementById('dept').innerHTML=D.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('');
+
+const N=[['모임','예결산 위원회 — 오후 3시 (당회원, 안수집사)'],['모임','연말 임시당회 — 16일(수) 수요예배 후'],['알림','다음 주일 청지기 임명, 2026–2027년 예결산을 위한 공동의회'],['알림','성탄축하발표 — 20일(주일) 오후예배'],['알림','각 부서 총회 명단 제출, 회계장부는 당회실에'],['알림','기부금영수증(연말정산) 12월 20일까지 신청'],['알림','2027년 달력 — 목장별로 사무실에서 받아 가세요']];
+document.getElementById('nlist').innerHTML=N.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
+
+const S=[['26.9.6','가죽옷을 지어 입히시니라','창세기 3:16-21'],['26.8.30','거절할 줄 아는 사람','열왕기상 1:1-4'],['26.8.23','흔들리지 않는 나라','히브리서 12:18-29'],['26.8.16','성실함의 먹을 거리','시편 37:1-6'],['26.8.9','그리스도 예수 안의 자유','갈라디아서 4:21-31'],['26.8.2','믿는 자의 큰 가족관','창세기 17:1-8'],['26.7.19','그날이 가까이','히브리서 10:19-25'],['26.7.12','나를 따르라','요한복음 21:18-23']];
+document.getElementById('serm').innerHTML=S.map(([d,t,v])=>`<a class="serm" href="https://cafe.daum.net/dpljh15/9Ig3" target="_blank" rel="noopener"><div class="d">${d}</div><div><h3>${t}</h3><span>${v}</span></div></a>`).join('');
+
+const T=[['1935','5월 15일, 정해붕 씨 가정에서 첫 예배 (안두화 선교사 · 김달석 장로 설립)',1],['1936','초가삼간 매입, 선교사의 목재 원조로 10평 예배당 건립'],['1953','녹전교회(현 영천북부교회) 개척'],['1968','현 대지 277평에 45평 예배당 이전 신축'],['1983','교육관 헌당'],['1991','12월 21일, 지하 1층·지상 3층 새 성전 헌당예배',1],['1992','스룹바벨 찬양단 창단'],['1995','러시아 스보롭 사천교회 개척'],['1998','중국 선교센터 건립'],['2004','에바다 중창단 창단'],['2017','박동빈 선교사 필리핀 파송'],['2026','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일',1]];
+document.getElementById('tl').innerHTML=T.map(([y,t,b])=>`<li class="${b?'big':''}"><b>${y}</b><span>${t}</span></li>`).join('');
+
+const P=[['우복암',1967,1975.8],['김상우',1976.1,1985.1],['박문택',1985.1,1998.8],['김광수',1998.8,2006.1],['정연태',2006.2,2026.9,1]];
+const a=1965,z=2026.9,pc=x=>((x-a)/(z-a)*100).toFixed(1);
+document.getElementById('pbars').innerHTML=P.map(([n,s,e,c])=>`<div class="row ${c?'cur':''}"><span>${n}</span><div class="bar"><i style="left:${pc(s)}%;width:${pc(e)-pc(s)}%"></i>${c?'<em></em>':''}</div></div>`).join('');
+
+const ST=[['교역자',[['위임목사','정연태'],['부목사','박대일']],1],['시무장로',[['','김병규'],['','이희영'],['','이창완'],['','김일환'],['','황진용']]],['원로장로',[['','이종호'],['','정충웅']]],['은퇴장로',[['','성낙동'],['','이인대'],['','성석용'],['','이성대'],['','김상덕'],['','이태돈'],['','서태옥']]],['찬양대',[['지휘','이항덕']]],['반주',[['피아노','정예정'],['피아노','강정화'],['피아노','김주영'],['오르간','이수아']]]];
+document.getElementById('staffList').innerHTML=ST.map(([g,l,m])=>`<div class="sgrp ${m?'lead-row':''}"><h3>${g}</h3><div class="names">${l.map(([r,n])=>`<span>${r?`<small>${r}</small>`:''}${n}</span>`).join('')}</div></div>`).join('');
+
+const G=[['g1','가족찬양대회','2026년 11월 15일'],['g5','성탄트리 점등식','2026년 12월 2일'],['g4','추수감사절 공동식사','2026년 11월 15일'],['g2','여름성경학교','2026년 8월 1–2일'],['g3','창립 91주년 · 어버이 초청주일','2026년 5월 10일'],['g6','여름성경학교','2026년 8월'],['g7','사천교회 가을음악회','2025년 11월 16일']];
+const rail=document.getElementById('rail');
+rail.innerHTML=G.map(([f,t,d])=>`<figure><img src="img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
+const step=dir=>rail.scrollBy({left:dir*(rail.firstElementChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+}
+</script>
+</body>
+</html>
