@@ -7,6 +7,9 @@ name: 카페 자동 확인 (매시간)
 on:
   schedule:
     - cron: '17 * * * *'   # 매시 17분 (정각은 GitHub가 붐벼 늦어질 수 있음)
+    # 일요일 오전 10:30~11:30(한국 시간)에는 5분마다 실시간 방송만 확인 (GitHub cron은 UTC 기준)
+    - cron: '30-55/5 1 * * 0'
+    - cron: '0-30/5 2 * * 0'
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,6 +25,8 @@ concurrency:
 
 env:
   TZ: Asia/Seoul
+  # 5분 간격 실행이면 실시간 방송(교회영상 게시판)만 확인
+  LIVE_ONLY: ${{ contains(github.event.schedule, '/5') }}
 
 jobs:
   sync:
@@ -36,12 +41,17 @@ jobs:
 
       - name: 카페 읽기
         run: |
-          python3 -I tools/cafe.py > "$RUNNER_TEMP/cafe.json"
+          if [ "$LIVE_ONLY" = true ]; then
+            python3 -I tools/cafe.py --only 9GKT > "$RUNNER_TEMP/cafe.json"
+          else
+            python3 -I tools/cafe.py > "$RUNNER_TEMP/cafe.json"
+          fi
           # 게시판을 하나라도 못 읽으면(접속 실패·카페 구조 변경) 홈페이지를 고치지 않고 실패로 끝냄
           python3 -I - "$RUNNER_TEMP/cafe.json" <<'PY'
           import json, sys
           d = json.load(open(sys.argv[1], encoding="utf-8"))
-          need = ["교회영상", "주일설교", "주보"]
+          import os
+          need = ["교회영상"] if os.environ["LIVE_ONLY"] == "true" else ["교회영상", "주일설교", "주보"]
           empty = [k for k in need if not d.get(k, {}).get("articles")]
           if empty:
               sys.exit("카페 게시판 글 목록을 읽지 못했습니다: " + ", ".join(empty))
@@ -50,6 +60,7 @@ jobs:
           PY
 
       - name: 주보 PDF 변환 도구 설치
+        if: env.LIVE_ONLY != 'true'
         run: |
           pip install -q olefile
           npm install -g playwright@1 >/dev/null
@@ -58,7 +69,7 @@ jobs:
 
       - name: 홈페이지 고치기
         run: |
-          python3 -I tools/sync.py "$RUNNER_TEMP/cafe.json" | tee "$RUNNER_TEMP/sync.log"
+          python3 -I tools/sync.py "$RUNNER_TEMP/cafe.json" $([ "$LIVE_ONLY" = true ] && echo --live-only) | tee "$RUNNER_TEMP/sync.log"
 
       - name: 바뀐 것이 있으면 커밋하고 푸시
         run: |

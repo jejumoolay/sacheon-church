@@ -50,6 +50,7 @@ python3 -I tools/sync.py /tmp/live.json --live-only
 ## 매시간 자동 확인 (GitHub Actions)
 
 `.github/workflows/cafe-sync.yml` 이 매시 17분(한국 시간)에 GitHub 서버에서 `tools/cafe.py` → `tools/sync.py` 를 돌립니다.
+일요일 오전 10:30~11:30에는 5분마다 실시간 방송만 확인합니다(`cafe.py --only 9GKT`, `sync.py --live-only`).
 Claude 사용량은 들지 않습니다.
 
 - 자동으로 고치는 것: 실시간 방송(LIVE), 주일설교(S), 주보(B, bulletins/의 PDF·쪽 그림).
