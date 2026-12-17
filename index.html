@@ -213,6 +213,26 @@ button.serm{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .jvno{min-width:52px;text-align:center;font-size:15px}
 .jvstage{background:#e9e2dc;padding:12px;touch-action:pan-y pinch-zoom}
 .jvimg{display:block;width:100%;height:auto;aspect-ratio:1/2;background:#fffdf8;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.jvimg{cursor:zoom-in}
+.jvzoom{position:absolute;right:22px;top:22px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:rgba(40,16,10,.78);color:#fff;cursor:pointer}
+.jvstage{position:relative}
+.flip{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at center,#3a2a24 0%,#160b07 100%);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.flip[hidden]{display:none}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));color:#f3e6df}
+.fbar b{font-size:15px;font-weight:700;white-space:nowrap}
+.fbtn{display:flex;gap:8px;align-items:center}
+.fbtn button,.fbtn a{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;min-width:40px;height:40px;padding:0 12px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.fbtn button:disabled{opacity:.3;cursor:default}
+#fprev,#fnext{font-size:24px;padding:0}
+#fdl{background:var(--brick)}
+.fstage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+.fbook{flex:none}
+.fpage{background:#fffdf8}
+.fpage img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+.fbtn a,.fbtn button{white-space:nowrap}
+@media (max-width:520px){.fbar{padding:8px 10px;gap:6px}.fbar b{font-size:13px}.fbtn{gap:6px}.fbtn button,.fbtn a{min-width:36px;height:36px;padding:0 10px;font-size:13px}#fprev,#fnext{width:36px}}
+@media (max-height:500px){.fhint{display:none}.fbar{padding-top:6px;padding-bottom:6px}}
+.fhint{margin:0;padding:6px 12px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:#bfa79b}
 .mnote{padding:12px 22px 18px;font-size:14px;color:var(--mute);margin:0}
 .bul{list-style:none;margin:0;padding:0 22px 6px}
 .bul li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
@@ -509,6 +529,12 @@ img{height:auto}
   </div>
 </div>
 
+<div class="flip" id="flip" hidden role="dialog" aria-modal="true" aria-label="주보 책처럼 보기">
+  <div class="fbar"><b id="fno"></b><span class="fbtn"><button type="button" id="fprev" aria-label="이전 쪽">‹</button><button type="button" id="fnext" aria-label="다음 쪽">›</button><a id="fdl" download>PDF ↓</a><button type="button" id="fclose" aria-label="닫기">✕</button></span></div>
+  <div class="fstage" id="fstage"></div>
+  <p class="fhint">책장을 끌거나 좌우로 밀어서 넘기세요</p>
+</div>
+
 <footer><div class="wrap"><span>대한예수교장로회 사천교회 · 평안과 기쁨을 주는 교회</span><span>경북 영천시 화남면 천문로 1223 · 054-336-0501</span></div></footer>
 
 <script>
@@ -547,11 +573,11 @@ document.getElementById('serm').innerHTML=S.map(([d,t,v,k],i)=>`<button type="bu
 const M=document.getElementById('modal'),mbox=M.querySelector('.mbox'),mt=document.getElementById('mtitle'),mb=document.getElementById('mbody');
 let back=null;
 const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);mbox.classList.toggle('video',html.includes('class="vid"'));mbox.classList.toggle('jvm',html.includes('class="jv"'));if(!html.includes('class="jv"'))jv=null;M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
-const closeM=()=>{M.hidden=true;jv=null;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
+const closeM=()=>{if(typeof closeFlip==='function')closeFlip();M.hidden=true;jv=null;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
 const video=src=>`<div class="vid"><iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="동영상"></iframe></div>`;
 document.getElementById('mclose').onclick=closeM;
 M.addEventListener('click',e=>{if(e.target===M)closeM()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden)closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden&&FL.hidden)closeM()});
 
 const liveUrl='https://youtube.com/live/'+LIVE.id;
 document.querySelectorAll('.js-live').forEach(a=>{a.href=liveUrl;a.addEventListener('click',e=>{e.preventDefault();openM(`${LIVE.date} 주일예배`,video(`https://www.youtube.com/embed/${LIVE.id}?autoplay=1&rel=0&playsinline=1`)+`<p class="mnote">화면이 나오지 않으면 <a href="${liveUrl}" target="_blank" rel="noopener">유튜브에서 보기</a></p>`)})});
@@ -572,16 +598,46 @@ const jvShow=()=>{const {i,p}=jv,n=B[i][2],img=mb.querySelector('.jvimg');
   mbox.scrollTop=0;[p-1,p+1].forEach(q=>{if(q>=0&&q<n)new Image().src=jvSrc(i,q)})};
 const jvGo=d=>{if(!jv)return;const q=jv.p+d;if(q<0||q>=B[jv.i][2])return;jv.p=q;jvShow()};
 const openJv=i=>{const [d,f,n]=B[i];jv={i,p:0};
-  openM(`${kd(d)} 주보`,`<div class="jv"><div class="jvbar"><button type="button" class="jvback">‹ 목록</button><span class="jvnav"><button type="button" class="jvprev" aria-label="이전 쪽">‹</button><b class="jvno"></b><button type="button" class="jvnext" aria-label="다음 쪽">›</button></span><a class="jvdl" href="${f}" download="${dl(f)}">PDF ↓</a></div><div class="jvstage"><img class="jvimg" alt="" decoding="async"></div><p class="mnote">좌우로 밀거나 ‹ › 를 눌러 쪽을 넘깁니다.</p></div>`);
+  openM(`${kd(d)} 주보`,`<div class="jv"><div class="jvbar"><button type="button" class="jvback">‹ 목록</button><span class="jvnav"><button type="button" class="jvprev" aria-label="이전 쪽">‹</button><b class="jvno"></b><button type="button" class="jvnext" aria-label="다음 쪽">›</button></span><a class="jvdl" href="${f}" download="${dl(f)}">PDF ↓</a></div><div class="jvstage"><img class="jvimg" alt="" decoding="async"><button type="button" class="jvzoom">📖 책처럼 보기</button></div><p class="mnote">좌우로 밀거나 ‹ › 를 눌러 쪽을 넘깁니다. 주보를 누르면 전체 화면에서 책장을 넘기듯 볼 수 있습니다.</p></div>`);
   jvShow()};
 mb.addEventListener('click',e=>{const v=e.target.closest('.bview[data-i]');if(v)return openJv(+v.dataset.i);
-  if(e.target.closest('.jvback'))return openBul();if(e.target.closest('.jvprev'))return jvGo(-1);if(e.target.closest('.jvnext'))return jvGo(1)});
+  if(e.target.closest('.jvback'))return openBul();if(e.target.closest('.jvzoom,.jvimg'))return openFlip();if(e.target.closest('.jvprev'))return jvGo(-1);if(e.target.closest('.jvnext'))return jvGo(1)});
 let tx=null,ty=0;
 mb.addEventListener('touchstart',e=>{if(!e.target.closest('.jvstage')||e.touches.length>1){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 mb.addEventListener('touchend',e=>{if(tx===null||!jv)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&(!visualViewport||visualViewport.scale<=1.01))jvGo(dx<0?1:-1)},{passive:true});
-addEventListener('keydown',e=>{if(M.hidden||!mb.querySelector('.jv'))return;if(e.key==='ArrowRight')jvGo(1);if(e.key==='ArrowLeft')jvGo(-1)});
+addEventListener('keydown',e=>{if(M.hidden||!mb.querySelector('.jv')||!FL.hidden)return;if(e.key==='ArrowRight')jvGo(1);if(e.key==='ArrowLeft')jvGo(-1)});
 document.querySelectorAll('.js-bul').forEach(b=>b.addEventListener('click',openBul));
+// ---- 주보 책처럼 보기 (StPageFlip, MIT, js/page-flip.browser.js) ----
+const FL=document.getElementById('flip'),fst=document.getElementById('fstage'),fno=document.getElementById('fno');
+let pf=null,fp=0,fTimer=0;
+const loadPF=()=>window.St?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/page-flip.browser.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+const fLabel=()=>{if(!pf||!jv)return;const n=B[jv.i][2],c=pf.getCurrentPageIndex();fp=c;
+  const two=pf.getOrientation()==='landscape'&&c>0&&c<n-1;const a=two&&c%2===0?c-1:c;
+  fno.textContent=`${kd(B[jv.i][0])} · ${two?`${a+1}–${a+2}`:c+1} / ${n}`;
+  document.getElementById('fprev').disabled=c===0;document.getElementById('fnext').disabled=two?a+2>=n:c>=n-1};
+const fBuild=()=>{if(!jv)return;if(pf){try{pf.destroy()}catch(_){}pf=null}fst.innerHTML='';
+  const n=B[jv.i][2],W=fst.clientWidth-16,H=fst.clientHeight-8;
+  const spread=W>=H*0.9; // 화면이 넓으면 두 쪽 펼침, 좁으면 한 쪽씩
+  const pw=Math.floor(spread?Math.min(H/2,W/2):Math.min(W,H/2)),ph=pw*2;
+  const book=document.createElement('div');book.className='fbook';book.style.width=(spread?pw*2:pw)+'px';book.style.height=ph+'px';
+  book.innerHTML=Array.from({length:n},(_,k)=>`<div class="fpage"><img src="${jvSrc(jv.i,k)}" alt="${k+1}쪽" draggable="false"></div>`).join('');
+  fst.appendChild(book);
+  pf=new St.PageFlip(book,{width:pw,height:ph,size:'fixed',showCover:true,usePortrait:true,autoSize:false,startPage:fp,
+    mobileScrollSupport:false,maxShadowOpacity:.45,flippingTime:650,swipeDistance:20});
+  pf.on('flip',fLabel);pf.on('changeOrientation',fLabel);pf.on('init',fLabel);
+  pf.loadFromHTML(book.querySelectorAll('.fpage'));fLabel()};
+const openFlip=()=>{if(!jv)return;fp=jv.p;const f=B[jv.i][1],a=document.getElementById('fdl');a.href=f;a.download=dl(f);
+  FL.hidden=false;document.getElementById('fclose').focus();fno.textContent='불러오는 중…';
+  loadPF().then(fBuild).catch(err=>{fno.textContent='책 보기를 불러오지 못했습니다'})};
+const closeFlip=()=>{if(FL.hidden)return;if(pf){fp=pf.getCurrentPageIndex();try{pf.destroy()}catch(_){}pf=null}fst.innerHTML='';FL.hidden=true;
+  if(jv){jv.p=fp;jvShow()}};
+document.getElementById('fclose').onclick=closeFlip;
+document.getElementById('fprev').onclick=()=>pf&&pf.flipPrev();
+document.getElementById('fnext').onclick=()=>pf&&pf.flipNext();
+addEventListener('keydown',e=>{if(FL.hidden)return;if(e.key==='Escape'){e.preventDefault();closeFlip()}else if(e.key==='ArrowRight'&&pf)pf.flipNext();else if(e.key==='ArrowLeft'&&pf)pf.flipPrev()});
+addEventListener('resize',()=>{if(FL.hidden||!pf)return;clearTimeout(fTimer);fTimer=setTimeout(()=>{fp=pf.getCurrentPageIndex();fBuild()},250)});
+
 
 const T=[['1935','5월 15일, 정해붕 씨 가정에서 첫 예배 (안두화 선교사 · 김달석 장로 설립)',1],['1936','초가삼간 매입, 선교사의 목재 원조로 10평 예배당 건립'],['1953','녹전교회(현 영천북부교회) 개척'],['1968','현 대지 277평에 45평 예배당 이전 신축'],['1983','교육관 헌당'],['1991','12월 21일, 지하 1층·지상 3층 새 성전 헌당예배',1],['1992','스룹바벨 찬양단 창단'],['1995','러시아 스보롭 사천교회 개척'],['1998','중국 선교센터 건립'],['2004','에바다 중창단 창단'],['2017','박동빈 선교사 필리핀 파송'],['2026','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일',1]];
 document.getElementById('tl').innerHTML=T.map(([y,t,b])=>`<li class="${b?'big':''}"><b>${y}</b><span>${t}</span></li>`).join('');
