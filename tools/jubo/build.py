@@ -6,8 +6,8 @@
 
 쪽 구성
   1 표지 (사진, 표어, 섬기는 분들)       2 주일 낮 예배 + 예배 봉사위원
-  3 오후 찬양예배, 수요기도회, 새벽기도회 4 교회 소식 + 월중 행사
-  5 향기로운 예물, 선교, 성경공부·전도, 예배시간 안내   6 주간 성경공부 + 목회 칼럼
+  3 오후 찬양예배, 수요기도회, 새벽기도회 4 주간 성경공부 (+ 성경공부·목장 전도 현황)
+  5 탈무드(목회 칼럼), 월중 행사, 예배시간 안내   6 교회 소식·알림, 향기로운 예물 (+ 기도하는 선교지)
 주보 틀(제목 글자)을 찾지 못하면 오류로 멈춥니다(종료 코드 2). 그때는 PDF를 만들지 않습니다.
 필요한 것: olefile, node + playwright(크로미움)
 """
@@ -315,20 +315,24 @@ def render(d):
     p3 = (order_html(d["pm"]) + (f'<p class="note">다음 주 찬양 : {e(d["pm_next"].split(":", 1)[-1].strip())}</p>' if d["pm_next"] else "")
           + '<h2>수요 기도회</h2>' + order_html(d["wed"])
           + '<h2>새벽 기도회</h2><div class="dawn">' + " · ".join(e(x) for x in d["dawn"]) + "</div>")
-    p4 = news_html(d["news"]) + f'<h2>{e(d["events_title"])}</h2><ul class="events">' + "".join(
+    events = f'<h2>{e(d["events_title"])}</h2><ul class="events">' + "".join(
         f'<li><b>{e(m.group(1))}</b>{e(m.group(2))}</li>' if (m := re.match(r"^(\d{1,2}\([^)]*\))\s*[:：]\s*(.*)$", x)) else f"<li>{e(x)}</li>"
         for x in d["events"]) + "</ul>"
-    p5 = ('<div class="offer">' + "".join(f'<div class="ofr"><span class="pill p3">{e(k)}</span><p>{e(v)}</p></div>' for k, v in d["offerings"]) + "</div>"
-          + '<h2>기도하는 선교지</h2><p class="missions">' + " · ".join(e(x) for x in d["missions"]) + "</p>"
-          + '<h2>성경공부 · 목장 전도</h2>' + d["stats"]
-          + '<h2>예배시간 안내</h2>' + d["times"])
     quiz = "".join(f'<li><p class="q"><b>{e(n)}.</b> {e(q)}</p><ol class="ch">' + "".join(f"<li>{e(c)}</li>" for c in ch) + "</ol></li>" for n, q, ch in d["quiz"])
-    p6 = (f'<div class="meta"><span>{e(d["quiz_range"])}</span><span>목장 ______ 성명 ______ 점수 ____</span></div><ol class="quiz">{quiz}</ol>'
-          + f'<h2>{e(d["col_title"])}</h2>' + (f'<h3 class="ctitle">{e(d["col_sub"])}</h3>' if d["col_sub"] else "")
+    # 4 주간 성경공부
+    p4 = (f'<div class="meta"><span>{e(d["quiz_range"])}</span><span>목장 ______ 성명 ______ 점수 ____</span></div><ol class="quiz">{quiz}</ol>'
+          + '<h2>성경공부 · 목장 전도</h2>' + d["stats"])
+    # 5 탈무드, 월중 행사, 예배시간 안내
+    p5 = ((f'<h3 class="ctitle">{e(d["col_sub"])}</h3>' if d["col_sub"] else "")
           + "".join(f"<p class=\"col\">{e(x)}</p>" for x in d["col_body"])
-          + '<p class="sign">' + "<br>".join(e(x) for x in d["col_sign"]) + "</p>")
-    pages = [cover, page(2, "주일 낮 예배", p2, d), page(3, "오후 찬양 예배", p3, d), page(4, "교회 소식", p4, d),
-             page(5, "향기로운 예물", p5, d), page(6, "주간 성경공부", p6, d)]
+          + '<p class="sign">' + "<br>".join(e(x) for x in d["col_sign"]) + "</p>"
+          + events + '<h2>예배시간 안내</h2>' + d["times"])
+    # 6 알림, 향기로운 예물
+    p6 = (news_html(d["news"])
+          + '<h2>향기로운 예물</h2><div class="offer">' + "".join(f'<div class="ofr"><span class="pill p3">{e(k)}</span><p>{e(v)}</p></div>' for k, v in d["offerings"]) + "</div>"
+          + '<h2>기도하는 선교지</h2><p class="missions">' + " · ".join(e(x) for x in d["missions"]) + "</p>")
+    pages = [cover, page(2, "주일 낮 예배", p2, d), page(3, "오후 찬양 예배", p3, d), page(4, "주간 성경공부", p4, d),
+             page(5, d["col_title"], p5, d), page(6, "교회 소식과 알림", p6, d)]
     return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>사천교회 주보 {e(d["date"])}</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>{css}</style></head><body>{"".join(pages)}</body></html>'''
