@@ -4,6 +4,8 @@
 
 VISION — 평안과 기쁨을 주는 교회 (요 14:27)
 
+홈페이지: https://4000.podo.ne.kr
+
 정적 HTML 한 페이지 홈페이지입니다. `index.html`을 브라우저로 열거나 GitHub Pages로 바로 배포할 수 있습니다.
 
 - `index.html` — 페이지 전체 (스타일·스크립트 포함)
