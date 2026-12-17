@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5e1f13">
-<title>사천교회</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:title" content="대한예수교장로회 사천교회">
+<meta property="og:description" content="평안과 기쁨을 주는 교회 · 1935년 설립 · 경북 영천시 화남면">
+<title>대한예수교장로회 사천교회</title>
 <meta name="claude:search" content="영천 사천교회의 홈페이지입니다. 교회 소개와 비전, 계절별 예배 시간, 이번 주 교회소식, 최근 주일설교, 섬기는 분들, 교회 연혁, 사진 앨범, 오시는 길을 한 페이지에 담았습니다. 예배 방송과 설교 영상은 팝업 창에서 바로 재생되고, 최근 주보를 내려받을 수 있습니다. 붉은 벽돌 예배당 사진과 따뜻한 벽돌색, 하늘색으로 꾸민 교회 웹사이트입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +40,7 @@ section{padding:clamp(56px,8vw,96px) 0}
 header{position:sticky;top:0;z-index:10;background:var(--brick-d);color:#fff}
 header .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Gowun Batang",serif;font-size:22px;font-weight:700;flex:none}
-.logo svg{width:22px;height:28px}
+.logo img{display:block;height:44px;width:auto}
 nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;color:#f4ddd6}
 nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
@@ -215,7 +222,7 @@ img{height:auto}
   html{scroll-padding-top:64px}
   .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
   header .wrap{height:56px;flex-wrap:nowrap;padding-top:0;gap:12px}
-  .logo{font-size:20px}
+  .logo img{height:38px}
   .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;margin-left:auto;width:44px;height:44px;padding:0 11px;border:0;border-radius:8px;background:transparent;cursor:pointer}
   .menu-btn span{display:block;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
   .menu-btn:focus-visible{outline:2px solid #fff}
@@ -294,7 +301,7 @@ img{height:auto}
 @media(max-width:360px){
   .strip b{font-size:22px}
   .strip span{font-size:13px}
-  .logo{font-size:19px}
+  .logo img{height:34px}
   .sgrp h3{font-size:18px}
   .names span{padding:7px 13px;font-size:15px}
 }
@@ -304,7 +311,7 @@ img{height:auto}
 
 <header>
   <div class="wrap">
-    <a class="logo" href="#top"><svg viewBox="0 0 22 28" fill="currentColor" aria-hidden="true"><rect x="9" y="0" width="4" height="28" rx="1"/><rect x="2" y="7" width="18" height="4" rx="1"/></svg>사천교회</a>
+    <a class="logo" href="#top" aria-label="대한예수교장로회 사천교회 처음으로"><img src="img/logo.png" alt="대한예수교장로회 사천교회" width="500" height="99"></a>
     <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
     <nav aria-label="주 메뉴" id="mainNav">
       <a href="#worship">예배안내</a><a href="#news">교회소식</a><a href="#sermons">말씀</a><a href="#about">교회소개</a><a href="#staff">섬기는 분들</a><a href="#history">연혁</a><a href="#album">앨범</a><a href="#visit">오시는 길</a>
@@ -485,7 +492,7 @@ img{height:auto}
   </div>
 </div>
 
-<footer><div class="wrap"><span>VISION · 평안과 기쁨을 주는 사천교회</span><span>경북 영천시 화남면 천문로 1223 · 054-336-0501</span></div></footer>
+<footer><div class="wrap"><span>대한예수교장로회 사천교회 · 평안과 기쁨을 주는 교회</span><span>경북 영천시 화남면 천문로 1223 · 054-336-0501</span></div></footer>
 
 <script>
 {
