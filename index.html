@@ -734,7 +734,7 @@ document.getElementById('pbars').innerHTML=P.map(([n,s,e,c])=>`<div class="row $
 const ST=[['교역자',[['위임목사','정연태'],['부목사','박대일']],1],['시무장로',[['','김병규'],['','이희영'],['','이창완'],['','김일환'],['','황진용']]],['원로장로',[['','이종호'],['','정충웅']]],['은퇴장로',[['','성낙동'],['','이인대'],['','성석용'],['','이성대'],['','김상덕'],['','이태돈'],['','서태옥']]],['찬양대',[['지휘','이항덕']]],['반주',[['피아노','정예정'],['피아노','강정화'],['피아노','김주영'],['오르간','이수아']]]];
 document.getElementById('staffList').innerHTML=ST.map(([g,l,m])=>`<div class="sgrp ${m?'lead-row':''}"><h3>${g}</h3><div class="names">${l.map(([r,n])=>`<span>${r?`<small>${r}</small>`:''}${n}</span>`).join('')}</div></div>`).join('');
 
-const G=[['g1','가족찬양대회','2026년 11월 15일'],['g5','성탄트리 점등식','2026년 12월 2일'],['g4','추수감사절 공동식사','2026년 11월 15일'],['g2','여름성경학교','2026년 8월 1–2일'],['g3','창립 91주년 · 어버이 초청주일','2026년 5월 10일'],['g6','여름성경학교','2026년 8월'],['g7','사천교회 가을음악회','2025년 11월 16일']];
+const G=[['g7','특별새벽기도회 (총동원 새생명 전도)','2026년 11월 9–15일'],['g1','가족찬양대회','2026년 11월 15일'],['g5','성탄트리 점등식','2026년 12월 2일'],['g4','추수감사절 공동식사','2026년 11월 15일'],['g2','여름성경학교','2026년 8월 1–2일'],['g3','창립 91주년 · 어버이 초청주일','2026년 5월 10일'],['g6','여름성경학교','2026년 8월']];
 const rail=document.getElementById('rail');
 rail.innerHTML=G.map(([f,t,d])=>`<figure><img src="img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
 const step=dir=>rail.scrollBy({left:dir*(rail.firstElementChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
