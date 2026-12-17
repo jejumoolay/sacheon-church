@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""사천교회 다음 카페(cafe.daum.net/dpljh15)의 최신 글을 읽어 JSON으로 출력합니다.
+
+사용법:
+  python3 -I tools/cafe.py > /tmp/cafe.json
+  python3 -I tools/cafe.py --images img_dir   # 최신 앨범 글의 사진도 내려받기
+
+게시판(fldid):
+  9Fa7 교회소식, 9FAy 주보, 9GKT 교회영상(실시간 방송), 9Ig3 주일설교 동영상,
+  9EsJ 앨범, 9FEw 공지사항
+"""
+import html, json, re, subprocess, sys, os
+
+GRP = "1YgRS"
+BASE = "https://cafe.daum.net/_c21_"
+BOARDS = {"9Fa7": "교회소식", "9FAy": "주보", "9GKT": "교회영상", "9Ig3": "주일설교",
+          "9EsJ": "앨범", "9FEw": "공지사항"}
+READ_TOP = {"9Fa7": 2, "9GKT": 3, "9Ig3": 3, "9EsJ": 3, "9FEw": 1}
+
+
+def get(url):
+    r = subprocess.run(["curl", "-sL", "--max-time", "60", "-A", "Mozilla/5.0", url],
+                       capture_output=True)
+    return r.stdout.decode("utf-8", "ignore")
+
+
+def articles(fld):
+    s = get(f"{BASE}/bbs_list?grpid={GRP}&fldid={fld}&listnum=20")
+    out = []
+    for m in re.finditer(r"articles\.push\(\{(.*?)\}\);", s, re.S):
+        b = m.group(1)
+        def g(k):
+            x = re.search(k + r":\s*'((?:[^'\\]|\\.)*)'", b)
+            return x.group(1).encode().decode("unicode_escape") if x else ""
+        out.append({"id": g("dataid"), "depth": g("bbsdepth"), "title": g("title"),
+                    "date": g("created"), "author": g("author")})
+    return out
+
+
+def read(fld, a):
+    kind = "album_read" if fld == "9EsJ" else "bbs_read"
+    s = get(f"{BASE}/{kind}?grpid={GRP}&fldid={fld}&contentval={a['depth']}&datanum={a['id']}")
+    m = re.search(r'<xmp id="template_xmp"[^>]*>(.*?)</xmp>', s, re.S)
+    b = m.group(1) if m else ""
+    imgs = list(dict.fromkeys(re.findall(r"cafeattach/1YgRS/([0-9a-f]{40})", b)))
+    links = list(dict.fromkeys(re.findall(
+        r"https?://(?:www\.|m\.)?(?:youtube\.com/(?:live/|watch\?v=|embed/)|youtu\.be/)[A-Za-z0-9_-]{11}", b)))
+    links += list(dict.fromkeys(re.findall(r"https?://tv\.kakao\.com/[^\s\"'<]+", b)))
+    files = re.findall(r"([^\s>]+\.(?:hwp|hwpx|pdf|docx?))\s*\(", html.unescape(re.sub(r"<[^>]+>", " ", s)))
+    t = html.unescape(re.sub(r"<br\s*/?>|</p>|</div>|</tr>", "\n", b))
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = re.sub(r"[ \t\xa0]+", " ", t)
+    t = re.sub(r"\n\s*\n+", "\n", t).strip()
+    return {"text": t, "images": imgs, "links": links, "files": list(dict.fromkeys(files))}
+
+
+def main():
+    img_dir = sys.argv[sys.argv.index("--images") + 1] if "--images" in sys.argv else None
+    res = {}
+    for fld, name in BOARDS.items():
+        arts = articles(fld)
+        for a in arts[:READ_TOP.get(fld, 0)]:
+            a.update(read(fld, a))
+        if fld == "9FAy" and arts:
+            arts[0].update(read(fld, arts[0]))
+        res[name] = {"fldid": fld, "url": f"https://cafe.daum.net/dpljh15/{fld}", "articles": arts}
+        if img_dir and fld == "9EsJ":
+            os.makedirs(img_dir, exist_ok=True)
+            for a in arts[:READ_TOP[fld]]:
+                for k, h in enumerate(a.get("images", [])[:3]):
+                    subprocess.run(["curl", "-s", "-o", f"{img_dir}/a{a['id']}_{k}.jpg",
+                                    f"https://img1.daumcdn.net/thumb/R1200x0/?fname=https%3A%2F%2Ft1.daumcdn.net%2Fcafeattach%2F1YgRS%2F{h}"])
+    json.dump(res, sys.stdout, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()
