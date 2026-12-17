@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5e1f13">
 <title>사천교회</title>
 <meta name="claude:search" content="영천 사천교회의 홈페이지입니다. 교회 소개와 비전, 계절별 예배 시간, 이번 주 교회소식, 최근 주일설교, 섬기는 분들, 교회 연혁, 사진 앨범, 오시는 길을 한 페이지에 담았습니다. 예배 방송과 설교 영상은 팝업 창에서 바로 재생되고, 최근 주보를 내려받을 수 있습니다. 붉은 벽돌 예배당 사진과 따뜻한 벽돌색, 하늘색으로 꾸민 교회 웹사이트입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,6 +203,101 @@ button.serm{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .bul li:first-child a b::after{content:"최신";margin-left:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--brick);color:#fff;font-weight:500;vertical-align:2px}
 footer{background:#2a120c;color:#d9bfb6;padding:28px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* ===== 반응형 (모바일 최적화) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+img{height:auto}
+.menu-btn{display:none}
+.wcards{display:none}
+@media(max-width:760px){
+  html{scroll-padding-top:64px}
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  header .wrap{height:56px;flex-wrap:nowrap;padding-top:0;gap:12px}
+  .logo{font-size:20px}
+  .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;margin-left:auto;width:44px;height:44px;padding:0 11px;border:0;border-radius:8px;background:transparent;cursor:pointer}
+  .menu-btn span{display:block;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+  .menu-btn:focus-visible{outline:2px solid #fff}
+  .menu-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-open .menu-btn span:nth-child(2){opacity:0}
+  .menu-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  nav{display:none;position:absolute;left:0;right:0;top:56px;margin:0;width:auto;flex-direction:column;gap:0;background:var(--brick-d);padding:6px max(16px,env(safe-area-inset-left)) 14px;box-shadow:0 12px 24px rgba(0,0,0,.25);max-height:calc(100vh - 56px);overflow-y:auto}
+  .menu-open nav{display:flex}
+  nav a{font-size:17px;padding:13px 8px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
+  nav a:last-child{border-bottom:0}
+  section{padding:52px 0}
+  h2{font-size:clamp(26px,7vw,36px)}
+  .lead{margin-bottom:24px;font-size:15.5px}
+  .hero{min-height:min(72vh,620px);min-height:min(72svh,620px)}
+  .hero .wrap{padding-top:96px;padding-bottom:32px}
+  .hero h1{font-size:clamp(32px,9.5vw,48px)}
+  .hero small{font-size:14.5px}
+  .card{padding:22px 18px}
+  .ngrid,.wgrid{gap:20px}
+  .theme{font-size:17px;padding:12px 14px}
+  .nlist li{font-size:15px}
+  .serm{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:16px 0}
+  .serm h3{font-size:18px}
+  .serm .play{display:flex;margin:4px 0 0}
+  .pastor blockquote{font-size:19px}
+  .confess{font-size:16.5px}
+  .tl b{font-size:18px}
+  .tl span{font-size:15px}
+  .pastors .row{grid-template-columns:56px minmax(0,1fr);font-size:14px}
+  .axis{margin-left:68px}
+  .rail figure{flex-basis:86%}
+  .visit dl{grid-template-columns:84px minmax(0,1fr);font-size:15.5px}
+  .album-head .arrows{display:none}
+  .dept{padding:20px 18px}
+}
+@media(max-width:640px){
+  .wtable{display:none}
+  .wcards{display:grid;gap:12px}
+  .wcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .wcard.main{border-color:color-mix(in srgb,var(--brick) 45%,transparent);background:color-mix(in srgb,var(--brick) 7%,transparent)}
+  .wtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .wtop b{font-size:17px}
+  .wtop span{font-size:14px;color:var(--mute)}
+  .wnow{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+  .wnow em{font-style:normal;font-size:14px;color:var(--mute)}
+  .wnow strong{font-family:"Gowun Batang",serif;font-size:28px;color:var(--brick);line-height:1.2}
+  .wsea{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .wsea li{display:flex;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:8px;background:var(--stone);font-size:14px;font-weight:500}
+  .wsea li span{color:var(--mute);font-weight:400}
+  .wsea li.on{background:var(--brick);color:#fff}
+  .wsea li.on span{color:#f6d9d1}
+  .now{display:none}
+  .btns .btn{flex:1 1 100%;justify-content:center}
+  /* 팝업: 화면 아래에서 올라오는 시트 */
+  .modal{align-items:flex-end;padding:0}
+  .mbox,.mbox.narrow{width:100%;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .mbox.video{border-radius:0;align-self:center;max-height:100vh;max-height:100dvh}
+  .mhead{padding:10px 10px 10px 18px}
+  .mhead h3{font-size:17px;line-height:1.35}
+  .bul{padding:0 18px 4px}
+  .mnote{padding:12px 18px 16px}
+}
+/* 가로로 눕힌 휴대폰: 영상이 화면 높이에 맞게 */
+@media(max-height:520px) and (orientation:landscape){
+  .modal{padding:0;align-items:center}
+  .mbox.video{width:min(100%,calc((100vh - 52px) * 16 / 9));width:min(100%,calc((100dvh - 52px) * 16 / 9));max-height:100vh;max-height:100dvh;border-radius:0}
+  .mbox.video .mhead{padding:4px 8px 4px 14px}
+  .mbox.video .mhead h3{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbox.video #mclose{width:40px;height:40px}
+  .mbox.video .mnote{display:none}
+  .mbox.narrow{max-height:100vh;max-height:100dvh}
+  header{position:static}
+  .hero{min-height:auto}
+  .hero .wrap{padding-top:56px}
+}
+@media(max-width:360px){
+  .strip b{font-size:22px}
+  .strip span{font-size:13px}
+  .logo{font-size:19px}
+  .sgrp h3{font-size:18px}
+  .names span{padding:7px 13px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -209,7 +305,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 <header>
   <div class="wrap">
     <a class="logo" href="#top"><svg viewBox="0 0 22 28" fill="currentColor" aria-hidden="true"><rect x="9" y="0" width="4" height="28" rx="1"/><rect x="2" y="7" width="18" height="4" rx="1"/></svg>사천교회</a>
-    <nav aria-label="주 메뉴">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav aria-label="주 메뉴" id="mainNav">
       <a href="#worship">예배안내</a><a href="#news">교회소식</a><a href="#sermons">말씀</a><a href="#about">교회소개</a><a href="#staff">섬기는 분들</a><a href="#history">연혁</a><a href="#album">앨범</a><a href="#visit">오시는 길</a>
     </nav>
   </div>
@@ -243,12 +340,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <p class="lead">농촌 교회의 하루에 맞춰 새벽기도회와 수요기도회 시간이 계절마다 달라집니다. 주일 예배는 1년 내내 같은 시간입니다.</p>
     <div class="wgrid">
       <div>
-        <div class="scroll">
+        <div class="scroll wtable">
         <table>
           <thead><tr><th>예배</th><th>1·2월</th><th>3·11·12월</th><th>4·5·9·10월</th><th>6·7·8월</th><th>장소</th></tr></thead>
           <tbody id="wtable"></tbody>
         </table>
         </div>
+        <div class="wcards" id="wcards"></div>
         <p class="now" id="nowmonth"></p>
       </div>
       <div class="dept">
@@ -400,6 +498,15 @@ const W=[
 document.getElementById('wtable').innerHTML=W.map(r=>`<tr class="${r.m?'main':''}"><td>${r.n}</td>${r.t.map(x=>`<td>${x}</td>`).join('')}<td class="place">${r.p}</td></tr>`).join('');
 const mo=new Date().getMonth()+1;
 const col=[1,2].includes(mo)?0:[3,11,12].includes(mo)?1:[4,5,9,10].includes(mo)?2:3;
+const SEA=['1·2월','3·11·12월','4·5·9·10월','6·7·8월'];
+document.getElementById('wcards').innerHTML=W.map(r=>{const same=r.t.every(x=>x===r.t[0]);return `<div class="wcard ${r.m?'main':''}"><div class="wtop"><b>${r.n}</b><span>${r.p}</span></div>${same?`<div class="wnow"><em>매주</em><strong>${r.t[0]}</strong></div>`:`<div class="wnow"><em>이번 달</em><strong>${r.t[col]}</strong></div><ul class="wsea">${r.t.map((x,i)=>`<li class="${i===col?'on':''}"><span>${SEA[i]}</span>${x}</li>`).join('')}</ul>`}</div>`}).join('');
+{const btn=document.getElementById('menuBtn'),nav=document.getElementById('mainNav');
+const setM=o=>{document.body.classList.toggle('menu-open',o);btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기')};
+btn.addEventListener('click',()=>setM(!document.body.classList.contains('menu-open')));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setM(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')setM(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('header'))setM(false)});
+matchMedia('(min-width:761px)').addEventListener('change',()=>setM(false));}
 document.getElementById('nowmonth').innerHTML=`이번 달(${mo}월) 새벽기도회 <b>${W[0].t[col]}</b> · 수요기도회 <b>${W[4].t[col]}</b>`;
 
 const D=[['아동부','주일 13:15 · 소예배실'],['중·고등부','주일 12:50 · 교육관'],['청년부','주일 17:00 · 청년부실'],['직원예배','주일 08:00 · 목양실'],['권찰예배','금 10:00 · 11–3월 격주'],['목장예배','매월 첫 금요일 · 11–3월']];
@@ -415,7 +522,7 @@ document.getElementById('serm').innerHTML=S.map(([d,t,v,k],i)=>`<button type="bu
 
 const M=document.getElementById('modal'),mbox=M.querySelector('.mbox'),mt=document.getElementById('mtitle'),mb=document.getElementById('mbody');
 let back=null;
-const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
+const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);mbox.classList.toggle('video',html.includes('class="vid"'));M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
 const closeM=()=>{M.hidden=true;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
 const video=src=>`<div class="vid"><iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="동영상"></iframe></div>`;
 document.getElementById('mclose').onclick=closeM;
