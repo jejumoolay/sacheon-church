@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""cafe.py의 출력(JSON)으로 index.html의 자동 갱신 부분을 고칩니다.
+
+  python3 -I tools/cafe.py > /tmp/cafe.json
+  python3 -I tools/sync.py /tmp/cafe.json
+
+고치는 곳 (index.html 스크립트 안의 한 줄짜리 배열):
+  const LIVE=...;  최신 "주일예배 실시간 방송" 유튜브 영상 id와 날짜
+  const S=[...];   최근 주일설교 8편 [날짜, 제목, 성경 본문, 카카오TV 클립 id]
+  const B=[...];   최근 두 달 주보 [주일 날짜, 파일 경로]
+주보 hwp 파일은 bulletins/YYYY-MM-DD.hwp로 내려받고, 두 달보다 오래된 파일은 지웁니다.
+바뀐 것이 있으면 "changed"를, 없으면 "unchanged"를 출력합니다.
+"""
+import datetime as dt, json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INDEX = os.path.join(ROOT, "index.html")
+BDIR = os.path.join(ROOT, "bulletins")
+DAYS = 62  # 최근 두 달
+
+BOOKS = {"창": "창세기", "출": "출애굽기", "레": "레위기", "민": "민수기", "신": "신명기", "수": "여호수아",
+         "삿": "사사기", "룻": "룻기", "삼상": "사무엘상", "삼하": "사무엘하", "왕상": "열왕기상", "왕하": "열왕기하",
+         "대상": "역대상", "대하": "역대하", "스": "에스라", "느": "느헤미야", "에": "에스더", "욥": "욥기",
+         "시": "시편", "잠": "잠언", "전": "전도서", "아": "아가", "사": "이사야", "렘": "예레미야",
+         "애": "예레미야애가", "겔": "에스겔", "단": "다니엘", "호": "호세아", "욜": "요엘", "암": "아모스",
+         "옵": "오바댜", "욘": "요나", "미": "미가", "나": "나훔", "합": "하박국", "습": "스바냐", "학": "학개",
+         "슥": "스가랴", "말": "말라기", "마": "마태복음", "막": "마가복음", "눅": "누가복음", "요": "요한복음",
+         "행": "사도행전", "롬": "로마서", "고전": "고린도전서", "고후": "고린도후서", "갈": "갈라디아서",
+         "엡": "에베소서", "빌": "빌립보서", "골": "골로새서", "살전": "데살로니가전서", "살후": "데살로니가후서",
+         "딤전": "디모데전서", "딤후": "디모데후서", "딛": "디도서", "몬": "빌레몬서", "히": "히브리서",
+         "약": "야고보서", "벧전": "베드로전서", "벧후": "베드로후서", "요일": "요한일서", "요이": "요한이서",
+         "요삼": "요한삼서", "유": "유다서", "계": "요한계시록"}
+
+
+def js(v):
+    return json.dumps(v, ensure_ascii=False).replace('"', "'")
+
+
+def posted(a):  # '26.12.09' -> date
+    y, m, d = (int(x) for x in a["date"].split("."))
+    return dt.date(2000 + y, m, d)
+
+
+def next_sunday(d):
+    return d + dt.timedelta(days=(6 - d.weekday()) % 7)
+
+
+def sermon(a):
+    t = a["title"]
+    m = re.match(r"\s*(.*?)\s*\(\s*([가-힣]+)\s*([0-9][0-9:\-,~ ]*)\)\s*([0-9]{4})\.\s*([0-9]{1,2})\.?\s*([0-9]{1,2})?", t)
+    if not m or not a.get("kakao"):
+        return None
+    title, book, ref, y, mo, d = m.groups()
+    if d is None:  # '2025.928' 같은 오타
+        mo, d = mo[:-2] or mo, mo[-2:]
+    when = f"{y[2:]}.{int(mo)}.{int(d)}"
+    return [when, title.strip(), f"{BOOKS.get(book, book)} {ref.strip()}", a["kakao"][0]]
+
+
+def replace_line(s, name, value):
+    new, n = re.subn(rf"const {name}=.*?;\n", lambda _: f"const {name}={value};\n", s, count=1)
+    if n != 1:
+        sys.exit(f"index.html에서 const {name}= 줄을 찾지 못했습니다")
+    return new
+
+
+def main():
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+    s0 = s = open(INDEX, encoding="utf-8").read()
+
+    # 실시간 방송
+    for a in d["교회영상"]["articles"]:
+        if "실시간" in a["title"] and a.get("links"):
+            vid = re.search(r"([A-Za-z0-9_-]{11})$", a["links"][0]).group(1)
+            m = re.search(r"(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})", a["title"])
+            label = f"{int(m.group(2))}월 {int(m.group(3))}일" if m else ""
+            s = replace_line(s, "LIVE", js({"id": vid, "date": label}))
+            break
+
+    # 주일설교
+    S = [x for x in (sermon(a) for a in d["주일설교"]["articles"]) if x][:8]
+    if S:
+        s = replace_line(s, "S", js(S))
+
+    # 주보
+    arts = [a for a in d["주보"]["articles"] if a.get("files") and a["files"][0].get("url")]
+    if arts:
+        newest = next_sunday(posted(arts[0]))
+        os.makedirs(BDIR, exist_ok=True)
+        B, keep = [], set()
+        for a in arts:
+            sun = next_sunday(posted(a))
+            if (newest - sun).days > DAYS:
+                break
+            f = a["files"][0]
+            ext = os.path.splitext(f["name"])[1].lower() or ".hwp"
+            name = f"{sun.isoformat()}{ext}"
+            path = os.path.join(BDIR, name)
+            if not os.path.exists(path):
+                subprocess.run(["curl", "-sfL", "--max-time", "60", "-o", path, f["url"]], check=True)
+            keep.add(name)
+            B.append([f"{sun.year}.{sun.month}.{sun.day}", f"bulletins/{name}"])
+        for old in os.listdir(BDIR):
+            if old not in keep:
+                os.remove(os.path.join(BDIR, old))
+        s = replace_line(s, "B", js(B))
+
+    if s != s0:
+        open(INDEX, "w", encoding="utf-8").write(s)
+        print("changed")
+    else:
+        print("unchanged")
+
+
+if __name__ == "__main__":
+    main()

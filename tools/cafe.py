@@ -8,6 +8,9 @@
 게시판(fldid):
   9Fa7 교회소식, 9FAy 주보, 9GKT 교회영상(실시간 방송), 9Ig3 주일설교 동영상,
   9EsJ 앨범, 9FEw 공지사항
+
+출력에서 주일설교 글의 "kakao"는 카카오TV 클립 id(설교 영상),
+주보 글의 "files"는 {name, url} (url에서 로그인 없이 hwp 파일을 받을 수 있음)입니다.
 """
 import html, json, re, subprocess, sys, os
 
@@ -15,7 +18,7 @@ GRP = "1YgRS"
 BASE = "https://cafe.daum.net/_c21_"
 BOARDS = {"9Fa7": "교회소식", "9FAy": "주보", "9GKT": "교회영상", "9Ig3": "주일설교",
           "9EsJ": "앨범", "9FEw": "공지사항"}
-READ_TOP = {"9Fa7": 2, "9GKT": 3, "9Ig3": 3, "9EsJ": 3, "9FEw": 1}
+READ_TOP = {"9Fa7": 2, "9GKT": 3, "9Ig3": 10, "9EsJ": 3, "9FEw": 1, "9FAy": 12}
 
 
 def get(url):
@@ -45,13 +48,15 @@ def read(fld, a):
     imgs = list(dict.fromkeys(re.findall(r"cafeattach/1YgRS/([0-9a-f]{40})", b)))
     links = list(dict.fromkeys(re.findall(
         r"https?://(?:www\.|m\.)?(?:youtube\.com/(?:live/|watch\?v=|embed/)|youtu\.be/)[A-Za-z0-9_-]{11}", b)))
-    links += list(dict.fromkeys(re.findall(r"https?://tv\.kakao\.com/[^\s\"'<]+", b)))
+    kakao = list(dict.fromkeys(re.findall(r"kakaotv\.daum\.net/embed/player/cliplink/([A-Za-z0-9]+)", b)))
+    filesrc = [{"name": html.unescape(n), "url": html.unescape(u).replace("?download", "")}
+               for u, n in re.findall(r'data-file-src="([^"]+)"[^>]*?data-file-name="([^"]+)"', b)]
     files = re.findall(r"([^\s>]+\.(?:hwp|hwpx|pdf|docx?))\s*\(", html.unescape(re.sub(r"<[^>]+>", " ", s)))
     t = html.unescape(re.sub(r"<br\s*/?>|</p>|</div>|</tr>", "\n", b))
     t = re.sub(r"<[^>]+>", " ", t)
     t = re.sub(r"[ \t\xa0]+", " ", t)
     t = re.sub(r"\n\s*\n+", "\n", t).strip()
-    return {"text": t, "images": imgs, "links": links, "files": list(dict.fromkeys(files))}
+    return {"text": t, "images": imgs, "links": links, "kakao": kakao, "files": filesrc or [{"name": f} for f in dict.fromkeys(files)]}
 
 
 def main():
@@ -61,8 +66,6 @@ def main():
         arts = articles(fld)
         for a in arts[:READ_TOP.get(fld, 0)]:
             a.update(read(fld, a))
-        if fld == "9FAy" and arts:
-            arts[0].update(read(fld, arts[0]))
         res[name] = {"fldid": fld, "url": f"https://cafe.daum.net/dpljh15/{fld}", "articles": arts}
         if img_dir and fld == "9EsJ":
             os.makedirs(img_dir, exist_ok=True)

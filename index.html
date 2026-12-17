@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>사천교회</title>
-<meta name="claude:search" content="영천 사천교회의 홈페이지입니다. 교회 소개와 비전, 계절별 예배 시간, 이번 주 교회소식, 최근 주일설교, 섬기는 분들, 교회 연혁, 사진 앨범, 오시는 길을 한 페이지에 담았습니다. 붉은 벽돌 예배당 사진과 따뜻한 벽돌색, 하늘색으로 꾸민 교회 웹사이트입니다.">
+<meta name="claude:search" content="영천 사천교회의 홈페이지입니다. 교회 소개와 비전, 계절별 예배 시간, 이번 주 교회소식, 최근 주일설교, 섬기는 분들, 교회 연혁, 사진 앨범, 오시는 길을 한 페이지에 담았습니다. 예배 방송과 설교 영상은 팝업 창에서 바로 재생되고, 최근 주보를 내려받을 수 있습니다. 붉은 벽돌 예배당 사진과 따뜻한 벽돌색, 하늘색으로 꾸민 교회 웹사이트입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -178,6 +178,28 @@ td.place{color:var(--mute);font-size:14px}
 .sgrp.lead-row .names span{background:var(--brick);color:#fff}
 .sgrp.lead-row .names span small{color:#f4d3ca}
 @media(max-width:600px){.sgrp{grid-template-columns:minmax(0,1fr);gap:10px}}
+button.more{background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
+.links button{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 20px;border-radius:12px;background:rgba(255,255,255,.1);border:0;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer;width:100%}
+.links button:hover,.links button:focus-visible{background:rgba(255,255,255,.2);outline:none}
+button.serm{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.serm .play{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--brick);font-size:13px;font-weight:700}
+.serm:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(20,8,5,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(960px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.mbox.narrow{width:min(520px,100%)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 22px}
+.mhead h3{margin:0;font-size:19px}
+#mclose{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--stone);color:var(--ink);font-size:18px;cursor:pointer}
+#mclose:focus-visible{outline:3px solid var(--sky)}
+.vid{position:relative;aspect-ratio:16/9;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mnote{padding:12px 22px 18px;font-size:14px;color:var(--mute);margin:0}
+.bul{list-style:none;margin:0;padding:0 22px 6px}
+.bul a{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid var(--line);text-decoration:none;font-size:16px}
+.bul a:hover b{color:var(--brick)}
+.bul a span{font-size:14px;color:var(--sky);font-weight:700}
+.bul li:first-child a b::after{content:"최신";margin-left:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--brick);color:#fff;font-weight:500;vertical-align:2px}
 footer{background:#2a120c;color:#d9bfb6;padding:28px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 </style>
@@ -201,7 +223,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <p class="verse">“평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라.” <br>요한복음 14:27</p>
     <div class="btns">
       <a class="btn" href="#worship">예배 시간 보기</a>
-      <a class="btn ghost" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>주일예배 실시간 방송</a>
+      <a class="btn ghost js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>주일예배 실시간 방송</a>
     </div>
   </div>
 </section>
@@ -240,27 +262,25 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 <section class="news" id="news">
   <div class="wrap">
     <h2>이번 주 교회소식</h2>
-    <p class="lead">매주 주보와 함께 올라오는 교회소식입니다. 지난 소식과 주보 파일은 카페에서 볼 수 있습니다.</p>
+    <p class="lead">매주 주보와 함께 전하는 교회소식입니다.</p>
     <div class="ngrid">
       <article class="card">
         <div class="date">2026년 12월 13일 주일</div>
         <h3>대림절 셋째 주일 · 성서주일 · 한 영혼 인도주일</h3>
         <div class="theme">12월은 자기성찰, 절제, 각성훈련의 달입니다</div>
         <ul class="nlist" id="nlist"></ul>
-        <a class="more" href="https://cafe.daum.net/dpljh15/9Fa7" target="_blank" rel="noopener">지난 교회소식 모두 보기 →</a>
       </article>
       <div class="side">
         <div class="card live">
           <h3><span class="dot"></span>주일예배 실시간 방송</h3>
           <p>현장에 오지 못하시는 분들을 위해 매주 주일예배를 유튜브로 생중계합니다.</p>
-          <a class="btn" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener">12월 13일 예배 다시 보기</a>
-          <a class="more" style="color:#ffd9cf" href="https://cafe.daum.net/dpljh15/9GKT" target="_blank" rel="noopener">교회영상 모음 →</a>
+          <a class="btn js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="livelabel">예배 영상 보기</span></a>
         </div>
         <div class="card">
           <div class="date">주보</div>
-          <h3>2026년 12월 13일 주보</h3>
-          <p style="color:var(--mute);font-size:15px">매주 금요일 즈음 한글(hwp) 파일로 올라옵니다.</p>
-          <a class="more" href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">주보 내려받기 →</a>
+          <h3 id="bultitle">이번 주 주보</h3>
+          <p style="color:var(--mute);font-size:15px">최근 두 달 동안의 주보를 한글(hwp) 파일로 바로 내려받을 수 있습니다.</p>
+          <button type="button" class="more js-bul">주보 내려받기 →</button>
         </div>
       </div>
     </div>
@@ -270,7 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 <section id="sermons">
   <div class="wrap">
     <h2>주일 말씀</h2>
-    <p class="lead">정연태 위임목사의 최근 주일설교입니다. 제목을 누르면 카페의 설교 영상 게시판으로 이동합니다.</p>
+    <p class="lead">정연태 위임목사의 최근 주일설교입니다. 제목을 누르면 설교 영상이 바로 재생됩니다.</p>
     <div class="sgrid" id="serm"></div>
     <a class="more" href="https://cafe.daum.net/dpljh15/9Ig3" target="_blank" rel="noopener">주일설교 동영상 전체 보기 →</a>
   </div>
@@ -336,7 +356,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
       <div class="arrows"><button type="button" id="prev" aria-label="이전 사진">←</button><button type="button" id="next" aria-label="다음 사진">→</button></div>
     </div>
     <div class="rail" id="rail" tabindex="0" aria-label="사진 앨범"></div>
-    <a class="more" href="https://cafe.daum.net/dpljh15/9EsJ" target="_blank" rel="noopener">앨범 전체 보기 →</a>
   </div>
 </section>
 
@@ -351,16 +370,22 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
         <dt>오후찬양</dt><dd>오후 3시 · 본당</dd>
         <dt>수요기도회</dt><dd>저녁 6시 30분 ~ 8시 (계절별)</dd>
       </dl>
-      <p class="note"><a href="https://map.kakao.com/?q=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%20%EC%98%81%EC%B2%9C%EC%8B%9C%20%ED%99%94%EB%82%A8%EB%A9%B4%20%EC%B2%9C%EB%AC%B8%EB%A1%9C%201223" target="_blank" rel="noopener" style="font-size:15px;font-weight:700">카카오맵에서 길찾기 →</a></p>
     </div>
     <div class="links">
-      <a href="https://cafe.daum.net/dpljh15" target="_blank" rel="noopener">사천교회 다음 카페 <span>→</span></a>
-      <a href="https://cafe.daum.net/dpljh15/9GKT" target="_blank" rel="noopener">예배 실시간 방송 · 영상 <span>→</span></a>
-      <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">주보 <span>→</span></a>
-      <a href="https://cafe.daum.net/dpljh15/9GQt" target="_blank" rel="noopener">성경검색 <span>→</span></a>
+      <a class="js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener">주일예배 실시간 방송 <span>▶</span></a>
+      <button type="button" class="js-bul">주보 내려받기 <span>↓</span></button>
+      <a href="https://www.bskorea.or.kr/bible/korbibSearchlist.php" target="_blank" rel="noopener">성경검색 (대한성서공회) <span>↗</span></a>
+      <a href="https://map.kakao.com/?q=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%20%EC%98%81%EC%B2%9C%EC%8B%9C%20%ED%99%94%EB%82%A8%EB%A9%B4%20%EC%B2%9C%EB%AC%B8%EB%A1%9C%201223" target="_blank" rel="noopener">카카오맵 길찾기 <span>↗</span></a>
     </div>
   </div>
 </section>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhead"><h3 id="mtitle"></h3><button type="button" id="mclose" aria-label="닫기">✕</button></div>
+    <div id="mbody"></div>
+  </div>
+</div>
 
 <footer><div class="wrap"><span>VISION · 평안과 기쁨을 주는 사천교회</span><span>경북 영천시 화남면 천문로 1223 · 054-336-0501</span></div></footer>
 
@@ -383,8 +408,30 @@ document.getElementById('dept').innerHTML=D.map(([a,b])=>`<li><span>${a}</span><
 const N=[['모임','예결산 위원회 — 오후 3시 (당회원, 안수집사)'],['모임','연말 임시당회 — 16일(수) 수요예배 후'],['알림','다음 주일 청지기 임명, 2026–2027년 예결산을 위한 공동의회'],['알림','성탄축하발표 — 20일(주일) 오후예배'],['알림','각 부서 총회 명단 제출, 회계장부는 당회실에'],['알림','기부금영수증(연말정산) 12월 20일까지 신청'],['알림','2027년 달력 — 목장별로 사무실에서 받아 가세요']];
 document.getElementById('nlist').innerHTML=N.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
 
-const S=[['26.9.6','가죽옷을 지어 입히시니라','창세기 3:16-21'],['26.8.30','거절할 줄 아는 사람','열왕기상 1:1-4'],['26.8.23','흔들리지 않는 나라','히브리서 12:18-29'],['26.8.16','성실함의 먹을 거리','시편 37:1-6'],['26.8.9','그리스도 예수 안의 자유','갈라디아서 4:21-31'],['26.8.2','믿는 자의 큰 가족관','창세기 17:1-8'],['26.7.19','그날이 가까이','히브리서 10:19-25'],['26.7.12','나를 따르라','요한복음 21:18-23']];
-document.getElementById('serm').innerHTML=S.map(([d,t,v])=>`<a class="serm" href="https://cafe.daum.net/dpljh15/9Ig3" target="_blank" rel="noopener"><div class="d">${d}</div><div><h3>${t}</h3><span>${v}</span></div></a>`).join('');
+const LIVE={'id': '78cSOrpEu3Y', 'date': '12월 13일'};
+const B=[['2026.12.13', 'bulletins/2026-12-13.hwp'], ['2026.12.6', 'bulletins/2026-12-06.hwp'], ['2026.11.29', 'bulletins/2026-11-29.hwp'], ['2026.11.22', 'bulletins/2026-11-22.hwp'], ['2026.11.15', 'bulletins/2026-11-15.hwp'], ['2026.11.8', 'bulletins/2026-11-08.hwp'], ['2026.11.1', 'bulletins/2026-11-01.hwp'], ['2026.10.25', 'bulletins/2026-10-25.hwp'], ['2026.10.18', 'bulletins/2026-10-18.hwp']];
+const S=[['26.9.6', '가죽옷을 지어 입히시니라', '창세기 3:16-21', 'rv0aybn2bcf9z11dcefchyv7w'], ['26.8.30', '거절할 줄 아는 사람', '열왕기상 1:1-4', 'rvvblgkorjxyas3v1s8qviroa'], ['26.8.23', '흔들리지 않는 나라', '히브리서 12:18-29', 'rv5xhaye6yhk2pcm1pcfsnv4o'], ['26.8.16', '성실함의 먹을 거리', '시편 37:1-6', 'rv5dgiuhhrftdo1pwbexk8vif'], ['26.8.9', '그리스도 예수 안의 자유', '갈라디아서 4:21-31', 'rvo796451gq16urx8wy1wi05g'], ['26.8.2', '믿는 자의 큰 가족관', '창세기 17:1-8', 'rvl4pq4lizqh1zwvtouif0oa4'], ['26.8.2', '좋은 것으로 채우셨느니라', '욥기 22:17-20', 'rvzg223p7mf5q0rb3bdpn1z8q'], ['26.7.19', '그날이 가까이', '히브리서 10:19-25', 'rvu61eml408f8u9uahc5y3x4c']];
+document.getElementById('serm').innerHTML=S.map(([d,t,v,k],i)=>`<button type="button" class="serm" data-i="${i}"><div class="d">${d}</div><div><h3>${t}</h3><span>${v}</span><span class="play">▶ 영상 보기</span></div></button>`).join('');
+
+const M=document.getElementById('modal'),mbox=M.querySelector('.mbox'),mt=document.getElementById('mtitle'),mb=document.getElementById('mbody');
+let back=null;
+const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
+const closeM=()=>{M.hidden=true;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
+const video=src=>`<div class="vid"><iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="동영상"></iframe></div>`;
+document.getElementById('mclose').onclick=closeM;
+M.addEventListener('click',e=>{if(e.target===M)closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden)closeM()});
+
+const liveUrl='https://youtube.com/live/'+LIVE.id;
+document.querySelectorAll('.js-live').forEach(a=>{a.href=liveUrl;a.addEventListener('click',e=>{e.preventDefault();openM(`${LIVE.date} 주일예배`,video(`https://www.youtube.com/embed/${LIVE.id}?autoplay=1&rel=0&playsinline=1`)+`<p class="mnote">화면이 나오지 않으면 <a href="${liveUrl}" target="_blank" rel="noopener">유튜브에서 보기</a></p>`)})});
+document.getElementById('livelabel').textContent=`${LIVE.date} 예배 다시 보기`;
+
+document.getElementById('serm').addEventListener('click',e=>{const b=e.target.closest('.serm');if(!b)return;const [d,t,v,k]=S[b.dataset.i];openM(`${t} · ${v}`,video(`https://kakaotv.daum.net/embed/player/cliplink/${k}?service=daum_cafe&autoplay=1`)+`<p class="mnote">20${d.replace(/\./g,'. ')} 주일 · 정연태 위임목사</p>`)});
+
+const kd=x=>{const [y,m,d]=x.split('.');return `${y}년 ${m}월 ${d}일`};
+if(B.length)document.getElementById('bultitle').textContent=`${kd(B[0][0])} 주보`;
+const bulHtml=()=>`<ul class="bul">${B.map(([d,f])=>`<li><a href="${f}" download="sacheon-church-jubo-${f.split('/').pop()}"><b>${kd(d)}</b><span>내려받기 ↓</span></a></li>`).join('')}</ul><p class="mnote">한글(hwp) 파일입니다. 더 지난 주보는 <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">다음 카페 주보 게시판</a>에서 볼 수 있습니다.</p>`;
+document.querySelectorAll('.js-bul').forEach(b=>b.addEventListener('click',()=>openM('주보 내려받기',bulHtml(),true)));
 
 const T=[['1935','5월 15일, 정해붕 씨 가정에서 첫 예배 (안두화 선교사 · 김달석 장로 설립)',1],['1936','초가삼간 매입, 선교사의 목재 원조로 10평 예배당 건립'],['1953','녹전교회(현 영천북부교회) 개척'],['1968','현 대지 277평에 45평 예배당 이전 신축'],['1983','교육관 헌당'],['1991','12월 21일, 지하 1층·지상 3층 새 성전 헌당예배',1],['1992','스룹바벨 찬양단 창단'],['1995','러시아 스보롭 사천교회 개척'],['1998','중국 선교센터 건립'],['2004','에바다 중창단 창단'],['2017','박동빈 선교사 필리핀 파송'],['2026','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일',1]];
 document.getElementById('tl').innerHTML=T.map(([y,t,b])=>`<li class="${b?'big':''}"><b>${y}</b><span>${t}</span></li>`).join('');
