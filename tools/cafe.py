@@ -4,6 +4,7 @@
 사용법:
   python3 -I tools/cafe.py > /tmp/cafe.json
   python3 -I tools/cafe.py --images img_dir   # 최신 앨범 글의 사진도 내려받기
+  python3 -I tools/cafe.py --only 9GKT        # 고른 게시판만(쉼표로 여러 개) 읽기, 예: 실시간 방송만
 
 게시판(fldid):
   9Fa7 교회소식, 9FAy 주보, 9GKT 교회영상(실시간 방송), 9Ig3 주일설교 동영상,
@@ -61,8 +62,11 @@ def read(fld, a):
 
 def main():
     img_dir = sys.argv[sys.argv.index("--images") + 1] if "--images" in sys.argv else None
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
     res = {}
     for fld, name in BOARDS.items():
+        if only and fld not in only:
+            continue
         arts = articles(fld)
         for a in arts[:READ_TOP.get(fld, 0)]:
             a.update(read(fld, a))

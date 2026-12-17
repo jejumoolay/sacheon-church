@@ -3,6 +3,7 @@
 
   python3 -I tools/cafe.py > /tmp/cafe.json
   python3 -I tools/sync.py /tmp/cafe.json
+  python3 -I tools/sync.py /tmp/cafe.json --live-only   # 실시간 방송(LIVE)만 고침 (cafe.py --only 9GKT 와 함께)
 
 고치는 곳 (index.html 스크립트 안의 한 줄짜리 배열):
   const LIVE=...;  최신 "주일예배 실시간 방송" 유튜브 영상 id와 날짜
@@ -79,13 +80,16 @@ def main():
             s = replace_line(s, "LIVE", js({"id": vid, "date": label}))
             break
 
+    if "--live-only" in sys.argv:
+        d = {"교회영상": d["교회영상"]}
+
     # 주일설교
-    S = [x for x in (sermon(a) for a in d["주일설교"]["articles"]) if x][:8]
+    S = [x for x in (sermon(a) for a in d.get("주일설교", {}).get("articles", [])) if x][:8]
     if S:
         s = replace_line(s, "S", js(S))
 
     # 주보
-    arts = [a for a in d["주보"]["articles"] if a.get("files") and a["files"][0].get("url")]
+    arts = [a for a in d.get("주보", {}).get("articles", []) if a.get("files") and a["files"][0].get("url")]
     warnings = []
     if arts:
         newest = next_sunday(posted(arts[0]))

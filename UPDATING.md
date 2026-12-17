@@ -24,6 +24,13 @@ python3 -I tools/sync.py /tmp/cafe.json
 - 주보 틀이 크게 바뀌어 제목을 찾지 못하거나 한 쪽에 들어가지 않으면 변환을 멈춥니다. 그때 `sync.py`는 그 주를 hwp 링크로 두고 `경고: …`를 출력합니다. 이 경고가 나오면 문제로 보고 알립니다.
 - 확인: `python3 tools/jubo/build.py bulletins/날짜.hwp /tmp/t.pdf --html /tmp/t.html`
 
+### 실시간 방송만 다시 확인 (일요일 오전 예약작업)
+```bash
+python3 -I tools/cafe.py --only 9GKT > /tmp/live.json
+python3 -I tools/sync.py /tmp/live.json --live-only
+```
+교회영상 게시판만 읽어 `const LIVE=` 줄만 고칩니다. 설교·주보·소식은 건드리지 않습니다.
+
 ## 2. 직접 비교해서 고치는 부분
 
 | 카페 게시판 | index.html에서 고칠 곳 |
