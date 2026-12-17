@@ -46,3 +46,15 @@ python3 -I tools/sync.py /tmp/live.json --live-only
 - 섬기는 분들, 주소·전화, 예배 시간, 연혁은 카페 글로 바꾸지 않습니다(교회 쪽에서 직접 알려준 내용).
 - 고친 뒤 브라우저로 열어 스크립트 오류가 없는지 확인하고 `main`에 커밋·푸시합니다.
 - 바뀐 것이 없으면 아무것도 커밋하지 않습니다.
+
+## 매시간 자동 확인 (GitHub Actions)
+
+`.github/workflows/cafe-sync.yml` 이 매시 17분(한국 시간)에 GitHub 서버에서 `tools/cafe.py` → `tools/sync.py` 를 돌립니다.
+Claude 사용량은 들지 않습니다.
+
+- 자동으로 고치는 것: 실시간 방송(LIVE), 주일설교(S), 주보(B, bulletins/의 PDF·쪽 그림).
+- 고치지 않는 것: 교회소식(N), 앨범(G), 공지. 이것들은 일요일 Claude 예약작업이 맡습니다.
+- 새 글이 없으면 커밋하지 않습니다. 바뀌면 "자동 갱신: 카페 새 글 반영 (날짜 시각)" 으로 main에 푸시합니다.
+- 카페 게시판을 못 읽거나 주보 변환이 실패하면(sync.py의 "경고:" 줄) 실행이 실패로 끝나고, GitHub가 저장소 주인에게 이메일을 보냅니다.
+- 손으로 바로 돌리려면 GitHub 저장소의 Actions 탭 → "카페 자동 확인 (매시간)" → Run workflow.
+- Claude 작업에서 푸시할 때는 항상 `git fetch origin main` 후 최신 main 위에서 작업합니다(Actions가 먼저 푸시했을 수 있음).

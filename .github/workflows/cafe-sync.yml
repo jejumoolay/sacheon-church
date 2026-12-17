@@ -1,0 +1,89 @@
+# 매시간 다음 카페를 확인해 실시간 방송(LIVE)·주일설교(S)·주보(B, PDF·쪽 그림)를 자동으로 고칩니다.
+# Claude를 쓰지 않고 tools/cafe.py, tools/sync.py만 돌립니다. 새 글이 없으면 아무것도 커밋하지 않습니다.
+# 교회소식·앨범·공지는 판단이 필요해서 여기서는 고치지 않습니다(일요일 Claude 예약작업이 맡음).
+# 실패하면 GitHub가 저장소 주인에게 이메일로 알립니다.
+name: 카페 자동 확인 (매시간)
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # 매시 17분 (정각은 GitHub가 붐벼 늦어질 수 있음)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cafe-sync.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: cafe-sync
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Seoul
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 카페 읽기
+        run: |
+          python3 -I tools/cafe.py > "$RUNNER_TEMP/cafe.json"
+          # 게시판을 하나라도 못 읽으면(접속 실패·카페 구조 변경) 홈페이지를 고치지 않고 실패로 끝냄
+          python3 -I - "$RUNNER_TEMP/cafe.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
+          need = ["교회영상", "주일설교", "주보"]
+          empty = [k for k in need if not d.get(k, {}).get("articles")]
+          if empty:
+              sys.exit("카페 게시판 글 목록을 읽지 못했습니다: " + ", ".join(empty))
+          for k in need:
+              print(k, "→", d[k]["articles"][0]["title"])
+          PY
+
+      - name: 주보 PDF 변환 도구 설치
+        run: |
+          pip install -q olefile
+          npm install -g playwright@1 >/dev/null
+          playwright install --with-deps chromium >/dev/null
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+
+      - name: 홈페이지 고치기
+        run: |
+          python3 -I tools/sync.py "$RUNNER_TEMP/cafe.json" | tee "$RUNNER_TEMP/sync.log"
+
+      - name: 바뀐 것이 있으면 커밋하고 푸시
+        run: |
+          find . -name __pycache__ -prune -exec rm -rf {} +
+          git add -A index.html bulletins
+          if git diff --cached --quiet; then
+            echo "바뀐 내용 없음"
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "자동 갱신: 카페 새 글 반영 ($(date '+%Y-%m-%d %H:%M'))"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && break
+            sleep 10
+          done
+          # GitHub Pages 다시 배포 요청 (자동 배포가 이미 시작됐다면 무시됨)
+          curl -s -o /dev/null -X POST -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+
+      - name: 주보 변환 경고 확인
+        run: |
+          if grep -q '^경고:' "$RUNNER_TEMP/sync.log"; then
+            grep '^경고:' "$RUNNER_TEMP/sync.log" | sed 's/^/::error::/'
+            exit 1
+          fi
