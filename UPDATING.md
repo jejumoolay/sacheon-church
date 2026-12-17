@@ -14,7 +14,7 @@ python3 -I tools/sync.py /tmp/cafe.json
 - `const LIVE=` — 최신 "주일예배 실시간 방송" 유튜브 영상(모달로 재생)
 - `const S=` — 최근 주일설교 8편과 카카오TV 영상 id(모달로 재생)
 - `const B=` — 최근 두 달 주보. hwp 파일을 `bulletins/YYYY-MM-DD.hwp`로 받고, 두 달이 지난 파일은 지웁니다.
-  받은 hwp는 `tools/jubo/build.py`가 1단 6쪽 PDF(가로 150mm × 세로 300mm, `bulletins/YYYY-MM-DD.pdf`)로 바꾸고, 홈페이지는 PDF를 내려받게 합니다.
+  받은 hwp는 `tools/jubo/build.py`가 1단 6쪽 PDF(가로 150mm × 세로 300mm, `bulletins/YYYY-MM-DD.pdf`)와 쪽 그림(`bulletins/YYYY-MM-DD/p1.jpg … p6.jpg`)으로 바꿉니다. 홈페이지 주보 창에서 날짜를 누르면 쪽 그림을 한 쪽씩 넘겨 보고, PDF ↓로 내려받습니다.
 
 ### 주보 PDF (`tools/jubo/`)
 - 필요한 것: `pip install olefile`, node의 playwright(크로미움), 글꼴은 Google Fonts(Noto Sans KR)에서 받습니다.

@@ -1,11 +1,11 @@
 // HTML 주보 → PDF. 쪽마다 내용이 넘치면 글자를 조금씩 줄여 한 쪽에 맞춥니다.
-// node render.js 입력.html 출력.pdf
+// node render.js 입력.html 출력.pdf [쪽그림폴더]  (쪽그림폴더를 주면 p1.jpg … p6.jpg도 저장)
 const {chromium} = require('playwright');
 (async () => {
-  const [src, out] = process.argv.slice(2);
+  const [src, out, imgDir] = process.argv.slice(2);
   const b = await chromium.launch();
   try {
-    const p = await b.newPage();
+    const p = await b.newPage({deviceScaleFactor: 1.75});
     await p.goto('file://' + src, {waitUntil: 'networkidle', timeout: 60000});
     await p.evaluate(() => document.fonts.ready);
     const fontsOk = await p.evaluate(() => document.fonts.check('700 16px "Noto Sans KR"') && document.fonts.check('900 16px "Noto Sans KR"'));
@@ -30,5 +30,12 @@ const {chromium} = require('playwright');
     });
     if (bad.length) throw new Error(bad.join(', '));
     await p.pdf({path: out, preferCSSPageSize: true, printBackground: true});
+    if (imgDir) {
+      const fs = require('fs'), path = require('path');
+      fs.mkdirSync(imgDir, {recursive: true});
+      for (const f of fs.readdirSync(imgDir)) if (/^p\d+\.jpg$/.test(f)) fs.unlinkSync(path.join(imgDir, f));
+      const pgs = await p.$$('.pg');
+      for (let i = 0; i < pgs.length; i++) await pgs[i].screenshot({path: path.join(imgDir, `p${i + 1}.jpg`), type: 'jpeg', quality: 80});
+    }
   } finally { await b.close(); }
 })().catch(e => { console.error(e.message); process.exit(1); });

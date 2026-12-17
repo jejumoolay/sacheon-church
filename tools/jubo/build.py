@@ -3,6 +3,7 @@
 
   python3 tools/jubo/build.py bulletins/2026-12-13.hwp            # → bulletins/2026-12-13.pdf
   python3 tools/jubo/build.py 주보.hwp 결과.pdf --html 확인.html  # HTML도 함께 저장
+  python3 tools/jubo/build.py 주보.hwp 결과.pdf --pages 폴더      # 홈페이지에서 넘겨 보는 쪽 그림 p1.jpg … p6.jpg
 
 쪽 구성
   1 표지 (사진, 표어, 섬기는 분들)       2 주일 낮 예배 + 예배 봉사위원
@@ -345,6 +346,11 @@ def main():
         k = args.index("--html")
         hp = args[k + 1]
         del args[k:k + 2]
+    pages = None
+    if "--pages" in args:  # 쪽 그림(p1.jpg …)을 저장할 폴더
+        k = args.index("--pages")
+        pages = os.path.abspath(args[k + 1])
+        del args[k:k + 2]
     src = args[0]
     pdf = args[1] if len(args) > 1 else os.path.splitext(src)[0] + ".pdf"
     try:
@@ -355,7 +361,8 @@ def main():
     tmp = os.path.join(HERE, f".tmp-{os.getpid()}.html")  # cover.jpg 등을 상대경로로 읽도록 같은 폴더에 둠
     open(tmp, "w", encoding="utf-8").write(render(d))
     try:
-        r = subprocess.run(["node", os.path.join(HERE, "render.js"), tmp, os.path.abspath(pdf)], capture_output=True, text=True)
+        r = subprocess.run(["node", os.path.join(HERE, "render.js"), tmp, os.path.abspath(pdf)] + ([pages] if pages else []),
+                           capture_output=True, text=True)
         if hp:
             os.replace(tmp, hp)
     finally:

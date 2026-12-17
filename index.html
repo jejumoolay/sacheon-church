@@ -203,12 +203,24 @@ button.serm{width:100%;background:none;border:0;border-top:1px solid var(--line)
 #mclose:focus-visible{outline:3px solid var(--sky)}
 .vid{position:relative;aspect-ratio:16/9;background:#000}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mbox.jvm{width:min(640px,100%)}
+.jvbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.jvbar button,.jvdl{font:inherit;font-size:14px;font-weight:700;border:0;background:var(--stone);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.jvdl{background:var(--brick);color:#fff}
+.jvnav{display:flex;align-items:center;gap:8px}
+.jvnav button{width:40px;height:40px;padding:0;font-size:22px;line-height:1}
+.jvnav button:disabled{opacity:.35;cursor:default}
+.jvno{min-width:52px;text-align:center;font-size:15px}
+.jvstage{background:#e9e2dc;padding:12px;touch-action:pan-y pinch-zoom}
+.jvimg{display:block;width:100%;height:auto;aspect-ratio:1/2;background:#fffdf8;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .mnote{padding:12px 22px 18px;font-size:14px;color:var(--mute);margin:0}
 .bul{list-style:none;margin:0;padding:0 22px 6px}
-.bul a{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid var(--line);text-decoration:none;font-size:16px}
-.bul a:hover b{color:var(--brick)}
-.bul a span{font-size:14px;color:var(--sky);font-weight:700}
-.bul li:first-child a b::after{content:"최신";margin-left:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--brick);color:#fff;font-weight:500;vertical-align:2px}
+.bul li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.bview{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 12px 0 0;background:none;border:0;font:inherit;font-size:16px;color:inherit;text-align:left;cursor:pointer}
+button.bview:hover b{color:var(--brick)}
+.bview span{font-size:14px;color:var(--sky);font-weight:700}
+.bdl{flex:none;display:flex;align-items:center;padding:0 0 0 14px;border-left:1px solid var(--line);margin:10px 0;font-size:14px;font-weight:700;color:var(--brick);text-decoration:none;white-space:nowrap}
+.bul li:first-child .bview b::after{content:"최신";margin-left:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--brick);color:#fff;font-weight:500;vertical-align:2px}
 footer{background:#2a120c;color:#d9bfb6;padding:28px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
@@ -284,6 +296,7 @@ img{height:auto}
   .mhead{padding:10px 10px 10px 18px}
   .mhead h3{font-size:17px;line-height:1.35}
   .bul{padding:0 18px 4px}
+  .jvbar{padding:8px 10px}.jvbar button,.jvdl{padding:8px 11px}.jvstage{padding:0}.jvimg{box-shadow:none}
   .mnote{padding:12px 18px 16px}
 }
 /* 가로로 눕힌 휴대폰: 영상이 화면 높이에 맞게 */
@@ -385,8 +398,8 @@ img{height:auto}
         <div class="card">
           <div class="date">주보</div>
           <h3 id="bultitle">이번 주 주보</h3>
-          <p style="color:var(--mute);font-size:15px">최근 두 달 동안의 주보를 PDF 파일로 바로 내려받을 수 있습니다.</p>
-          <button type="button" class="more js-bul">주보 내려받기 →</button>
+          <p style="color:var(--mute);font-size:15px">최근 두 달 주보를 홈페이지에서 한 쪽씩 넘겨 보고, PDF로 내려받을 수도 있습니다.</p>
+          <button type="button" class="more js-bul">주보 보기 →</button>
         </div>
       </div>
     </div>
@@ -482,7 +495,7 @@ img{height:auto}
     </div>
     <div class="links">
       <a class="js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener">주일예배 실시간 방송 <span>▶</span></a>
-      <button type="button" class="js-bul">주보 내려받기 <span>↓</span></button>
+      <button type="button" class="js-bul">주보 보기 <span>›</span></button>
       <a href="https://www.bskorea.or.kr/bible/korbibSearchlist.php" target="_blank" rel="noopener">성경검색 (대한성서공회) <span>↗</span></a>
       <a href="https://map.kakao.com/?q=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%20%EC%98%81%EC%B2%9C%EC%8B%9C%20%ED%99%94%EB%82%A8%EB%A9%B4%20%EC%B2%9C%EB%AC%B8%EB%A1%9C%201223" target="_blank" rel="noopener">카카오맵 길찾기 <span>↗</span></a>
     </div>
@@ -527,14 +540,14 @@ const N=[['모임','예결산 위원회 — 오후 3시 (당회원, 안수집사
 document.getElementById('nlist').innerHTML=N.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
 
 const LIVE={'id': '78cSOrpEu3Y', 'date': '12월 13일'};
-const B=[['2026.12.13', 'bulletins/2026-12-13.pdf'], ['2026.12.6', 'bulletins/2026-12-06.pdf'], ['2026.11.29', 'bulletins/2026-11-29.pdf'], ['2026.11.22', 'bulletins/2026-11-22.pdf'], ['2026.11.15', 'bulletins/2026-11-15.pdf'], ['2026.11.8', 'bulletins/2026-11-08.pdf'], ['2026.11.1', 'bulletins/2026-11-01.pdf'], ['2026.10.25', 'bulletins/2026-10-25.pdf'], ['2026.10.18', 'bulletins/2026-10-18.pdf']];
+const B=[['2026.12.13', 'bulletins/2026-12-13.pdf', 6], ['2026.12.6', 'bulletins/2026-12-06.pdf', 6], ['2026.11.29', 'bulletins/2026-11-29.pdf', 6], ['2026.11.22', 'bulletins/2026-11-22.pdf', 6], ['2026.11.15', 'bulletins/2026-11-15.pdf', 6], ['2026.11.8', 'bulletins/2026-11-08.pdf', 6], ['2026.11.1', 'bulletins/2026-11-01.pdf', 6], ['2026.10.25', 'bulletins/2026-10-25.pdf', 6], ['2026.10.18', 'bulletins/2026-10-18.pdf', 6]];
 const S=[['26.9.6', '가죽옷을 지어 입히시니라', '창세기 3:16-21', 'rv0aybn2bcf9z11dcefchyv7w'], ['26.8.30', '거절할 줄 아는 사람', '열왕기상 1:1-4', 'rvvblgkorjxyas3v1s8qviroa'], ['26.8.23', '흔들리지 않는 나라', '히브리서 12:18-29', 'rv5xhaye6yhk2pcm1pcfsnv4o'], ['26.8.16', '성실함의 먹을 거리', '시편 37:1-6', 'rv5dgiuhhrftdo1pwbexk8vif'], ['26.8.9', '그리스도 예수 안의 자유', '갈라디아서 4:21-31', 'rvo796451gq16urx8wy1wi05g'], ['26.8.2', '믿는 자의 큰 가족관', '창세기 17:1-8', 'rvl4pq4lizqh1zwvtouif0oa4'], ['26.8.2', '좋은 것으로 채우셨느니라', '욥기 22:17-20', 'rvzg223p7mf5q0rb3bdpn1z8q'], ['26.7.19', '그날이 가까이', '히브리서 10:19-25', 'rvu61eml408f8u9uahc5y3x4c']];
 document.getElementById('serm').innerHTML=S.map(([d,t,v,k],i)=>`<button type="button" class="serm" data-i="${i}"><div class="d">${d}</div><div><h3>${t}</h3><span>${v}</span><span class="play">▶ 영상 보기</span></div></button>`).join('');
 
 const M=document.getElementById('modal'),mbox=M.querySelector('.mbox'),mt=document.getElementById('mtitle'),mb=document.getElementById('mbody');
 let back=null;
-const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);mbox.classList.toggle('video',html.includes('class="vid"'));M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
-const closeM=()=>{M.hidden=true;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
+const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);mbox.classList.toggle('video',html.includes('class="vid"'));mbox.classList.toggle('jvm',html.includes('class="jv"'));if(!html.includes('class="jv"'))jv=null;M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
+const closeM=()=>{M.hidden=true;jv=null;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
 const video=src=>`<div class="vid"><iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="동영상"></iframe></div>`;
 document.getElementById('mclose').onclick=closeM;
 M.addEventListener('click',e=>{if(e.target===M)closeM()});
@@ -548,8 +561,27 @@ document.getElementById('serm').addEventListener('click',e=>{const b=e.target.cl
 
 const kd=x=>{const [y,m,d]=x.split('.');return `${y}년 ${m}월 ${d}일`};
 if(B.length)document.getElementById('bultitle').textContent=`${kd(B[0][0])} 주보`;
-const bulHtml=()=>`<ul class="bul">${B.map(([d,f])=>`<li><a href="${f}" download="sacheon-church-jubo-${f.split('/').pop()}"><b>${kd(d)}</b><span>내려받기 ↓</span></a></li>`).join('')}</ul><p class="mnote">휴대폰에서도 바로 볼 수 있는 PDF 파일입니다. 더 지난 주보는 <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">다음 카페 주보 게시판</a>에서 볼 수 있습니다.</p>`;
-document.querySelectorAll('.js-bul').forEach(b=>b.addEventListener('click',()=>openM('주보 내려받기',bulHtml(),true)));
+const dl=f=>`sacheon-church-jubo-${f.split('/').pop()}`;
+const bulHtml=()=>`<ul class="bul">${B.map(([d,f,n],i)=>`<li>${n?`<button type="button" class="bview" data-i="${i}"><b>${kd(d)}</b><span>보기 ›</span></button>`:`<span class="bview"><b>${kd(d)}</b></span>`}<a class="bdl" href="${f}" download="${dl(f)}" aria-label="${kd(d)} 주보 ${f.endsWith('.pdf')?'PDF':'파일'} 내려받기">${f.endsWith('.pdf')?'PDF':'파일'} ↓</a></li>`).join('')}</ul><p class="mnote">날짜를 누르면 주보를 한 쪽씩 넘겨 볼 수 있고, PDF ↓를 누르면 내려받습니다. 더 지난 주보는 <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">다음 카페 주보 게시판</a>에서 볼 수 있습니다.</p>`;
+const openBul=()=>openM('주보',bulHtml(),true);
+let jv=null; // 주보 보기: {i: 주보 번호, p: 쪽(0부터)}
+const jvSrc=(i,p)=>`${B[i][1].replace(/\.[a-z]+$/,'')}/p${p+1}.jpg`;
+const jvShow=()=>{const {i,p}=jv,n=B[i][2],img=mb.querySelector('.jvimg');
+  img.src=jvSrc(i,p);img.alt=`${kd(B[i][0])} 주보 ${p+1}쪽`;mb.querySelector('.jvno').textContent=`${p+1} / ${n}`;
+  mb.querySelector('.jvprev').disabled=p===0;mb.querySelector('.jvnext').disabled=p===n-1;
+  mbox.scrollTop=0;[p-1,p+1].forEach(q=>{if(q>=0&&q<n)new Image().src=jvSrc(i,q)})};
+const jvGo=d=>{if(!jv)return;const q=jv.p+d;if(q<0||q>=B[jv.i][2])return;jv.p=q;jvShow()};
+const openJv=i=>{const [d,f,n]=B[i];jv={i,p:0};
+  openM(`${kd(d)} 주보`,`<div class="jv"><div class="jvbar"><button type="button" class="jvback">‹ 목록</button><span class="jvnav"><button type="button" class="jvprev" aria-label="이전 쪽">‹</button><b class="jvno"></b><button type="button" class="jvnext" aria-label="다음 쪽">›</button></span><a class="jvdl" href="${f}" download="${dl(f)}">PDF ↓</a></div><div class="jvstage"><img class="jvimg" alt="" decoding="async"></div><p class="mnote">좌우로 밀거나 ‹ › 를 눌러 쪽을 넘깁니다.</p></div>`);
+  jvShow()};
+mb.addEventListener('click',e=>{const v=e.target.closest('.bview[data-i]');if(v)return openJv(+v.dataset.i);
+  if(e.target.closest('.jvback'))return openBul();if(e.target.closest('.jvprev'))return jvGo(-1);if(e.target.closest('.jvnext'))return jvGo(1)});
+let tx=null,ty=0;
+mb.addEventListener('touchstart',e=>{if(!e.target.closest('.jvstage')||e.touches.length>1){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+mb.addEventListener('touchend',e=>{if(tx===null||!jv)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&(!visualViewport||visualViewport.scale<=1.01))jvGo(dx<0?1:-1)},{passive:true});
+addEventListener('keydown',e=>{if(M.hidden||!mb.querySelector('.jv'))return;if(e.key==='ArrowRight')jvGo(1);if(e.key==='ArrowLeft')jvGo(-1)});
+document.querySelectorAll('.js-bul').forEach(b=>b.addEventListener('click',openBul));
 
 const T=[['1935','5월 15일, 정해붕 씨 가정에서 첫 예배 (안두화 선교사 · 김달석 장로 설립)',1],['1936','초가삼간 매입, 선교사의 목재 원조로 10평 예배당 건립'],['1953','녹전교회(현 영천북부교회) 개척'],['1968','현 대지 277평에 45평 예배당 이전 신축'],['1983','교육관 헌당'],['1991','12월 21일, 지하 1층·지상 3층 새 성전 헌당예배',1],['1992','스룹바벨 찬양단 창단'],['1995','러시아 스보롭 사천교회 개척'],['1998','중국 선교센터 건립'],['2004','에바다 중창단 창단'],['2017','박동빈 선교사 필리핀 파송'],['2026','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일',1]];
 document.getElementById('tl').innerHTML=T.map(([y,t,b])=>`<li class="${b?'big':''}"><b>${y}</b><span>${t}</span></li>`).join('');
