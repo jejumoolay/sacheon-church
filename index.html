@@ -140,12 +140,42 @@ td.place{color:var(--mute);font-size:14px}
 .history{background:var(--stone)}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px}
 @media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.htabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
+.htabs button{font:inherit;font-size:16px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.htabs button[aria-selected=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.htabs button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--brick)}
 .tl li{position:relative;padding:0 0 22px 24px}
 .tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--brick)}
 .tl li.big::before{background:var(--brick)}
 .tl b{display:block;font-family:"Gowun Batang",serif;font-size:19px;color:var(--brick)}
-.tl span{font-size:15.5px}
+.tl .ev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;font-size:15.5px;margin-top:4px}
+.tl .ev time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:14.5px;padding-top:1px}
+.tl .ev.big span{font-weight:700}
+.tl .ev i{font-style:normal;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.hfacts{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px;align-self:start;position:sticky;top:84px}
+.hfacts h3{font-family:"Gowun Batang",serif;font-size:20px;color:var(--brick);margin:0 0 12px}
+.hfacts h3+dl+h3,.hfacts dl+h3{margin-top:26px}
+.hfacts h3 small{font-family:inherit;font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.hfacts dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 12px;margin:0;font-size:15px}
+.hfacts dt{color:var(--mute)}.hfacts dd{margin:0}
+.hfacts dd small{color:var(--mute)}
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
+.hcard{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.hcard.wide{grid-column:1/-1}
+.hcard h3{font-family:"Gowun Batang",serif;font-size:19px;color:var(--brick);margin:0 0 12px}
+.hcard h3 small{font-family:inherit;font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.hcard .rec+h3{margin-top:24px}
+.rec{list-style:none;margin:0;padding:0;font-size:15px}
+.rec li{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);gap:4px 14px;padding:7px 0;border-top:1px solid var(--line)}
+.rec li:first-child{border-top:0}
+.rec .d{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec .n{word-break:keep-all}
+.rec .n small{display:block;color:var(--mute);font-size:13.5px}
+.rec.ord li{grid-template-columns:104px minmax(0,1fr)}
+#plist{margin-top:18px}
+#plist li{grid-template-columns:90px minmax(0,1fr)}
+#plist li.cur .n b{color:var(--sky)}
 .pastors .row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;font-size:15px}
 .pastors .bar{height:28px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
 .pastors .bar i{position:absolute;top:0;bottom:0;background:var(--brick);border-radius:6px}
@@ -300,7 +330,11 @@ img{height:auto}
   .pastor blockquote{font-size:19px}
   .confess{font-size:16.5px}
   .tl b{font-size:18px}
-  .tl span{font-size:15px}
+  .tl .ev{font-size:15px;grid-template-columns:46px minmax(0,1fr)}
+  .hfacts{position:static;padding:20px}
+  .hcard{padding:18px}
+  .htabs button{padding:9px 16px;font-size:15px}
+  .rec.ord li{grid-template-columns:92px minmax(0,1fr)}
   .pastors .row{grid-template-columns:56px minmax(0,1fr);font-size:14px}
   .axis{margin-left:68px}
   .rail figure{flex-basis:86%}
@@ -497,13 +531,50 @@ img{height:auto}
   <div class="wrap">
     <h2>91년의 발자취</h2>
     <p class="lead">1935년 안두화 선교사와 김달석 장로가 한 가정에서 드린 예배로 시작해, 사천 들녘을 지켜 온 교회입니다.</p>
-    <div class="hgrid">
-      <ol class="tl" id="tl"></ol>
-      <div class="pastors">
-        <h3>역대 담임목사</h3>
-        <div id="pbars"></div>
-        <div class="axis"><span>1965</span><span>1985</span><span>2005</span><span>2026</span></div>
+    <div class="htabs" role="tablist" aria-label="연혁 보기">
+      <button role="tab" id="ht0" aria-controls="hp0" aria-selected="true">교회 연혁</button>
+      <button role="tab" id="ht1" aria-controls="hp1" aria-selected="false" tabindex="-1">역대 교역자</button>
+      <button role="tab" id="ht2" aria-controls="hp2" aria-selected="false" tabindex="-1">임직 기록</button>
+    </div>
+    <div class="hpanel" id="hp0" role="tabpanel" aria-labelledby="ht0">
+      <div class="hgrid">
+        <ol class="tl" id="tl"></ol>
+        <aside class="hfacts">
+          <h3>교회 설립</h3>
+          <dl>
+            <dt>설립일</dt><dd>1935년 5월 15일</dd>
+            <dt>설립자</dt><dd>안두화 선교사, 김달석 장로 (영천제일교회)</dd>
+            <dt>설립 동기</dt><dd>안두화 선교사의 한국교회 선교 희년사업으로 정해붕 씨 가정에서 예배를 드림. 이후 조병석 씨 가정으로 옮겨 예배를 드림</dd>
+          </dl>
+          <h3>현 성전 <small>1991년 12월 21일 헌당</small></h3>
+          <dl>
+            <dt>교회 대지</dt><dd>총 793평<br><small>사천 1243-2 (337평), 1243-1 (137평), 1244-3 (319평)</small></dd>
+            <dt>지하 1층</dt><dd>22.5평</dd>
+            <dt>1층</dt><dd>81.9평 · 예배실, 사무실, 중·고등부실, 당회실, 목양실</dd>
+            <dt>2층</dt><dd>83.6평 · 예배실</dd>
+            <dt>3층</dt><dd>25.8평 · 예배실, 회의실, 모자실, 방송실</dd>
+            <dt>공사 금액</dt><dd>3억 원 <small>(비품 기타 33,235,800원)</small></dd>
+          </dl>
+        </aside>
       </div>
+    </div>
+    <div class="hpanel" id="hp1" role="tabpanel" aria-labelledby="ht1" hidden>
+      <div class="hcards">
+        <div class="hcard wide pastors">
+          <h3>역대 담임목사</h3>
+          <div id="pbars"></div>
+          <div class="axis"><span>1965</span><span>1985</span><span>2005</span><span>2026</span></div>
+          <ul class="rec" id="plist"></ul>
+        </div>
+        <div class="hcard"><h3>초기 교역자와 전도사 <small>1935–1967</small></h3><ul class="rec" id="early"></ul></div>
+        <div class="hcard"><h3>교육전도사</h3><ul class="rec" id="edu"></ul></div>
+        <div class="hcard"><h3>부목사</h3><ul class="rec" id="assoc"></ul>
+          <h3>선교사 파송</h3><ul class="rec" id="miss"></ul>
+          <h3>교회 관리</h3><ul class="rec" id="keeper"></ul></div>
+      </div>
+    </div>
+    <div class="hpanel" id="hp2" role="tabpanel" aria-labelledby="ht2" hidden>
+      <div class="hcards" id="ordin"></div>
     </div>
   </div>
 </section>
@@ -724,12 +795,110 @@ addEventListener('keydown',e=>{if(FL.hidden)return;if(e.key==='Escape'){e.preven
 addEventListener('resize',()=>{if(FL.hidden||!pf)return;clearTimeout(fTimer);fTimer=setTimeout(()=>{fp=pf.getCurrentPageIndex();fBuild()},250)});
 
 
-const T=[['1935','5월 15일, 정해붕 씨 가정에서 첫 예배 (안두화 선교사 · 김달석 장로 설립)',1],['1936','초가삼간 매입, 선교사의 목재 원조로 10평 예배당 건립'],['1953','녹전교회(현 영천북부교회) 개척'],['1968','현 대지 277평에 45평 예배당 이전 신축'],['1983','교육관 헌당'],['1991','12월 21일, 지하 1층·지상 3층 새 성전 헌당예배',1],['1992','스룹바벨 찬양단 창단'],['1995','러시아 스보롭 사천교회 개척'],['1998','중국 선교센터 건립'],['2004','에바다 중창단 창단'],['2017','박동빈 선교사 필리핀 파송'],['2026','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일',1]];
-document.getElementById('tl').innerHTML=T.map(([y,t,b])=>`<li class="${b?'big':''}"><b>${y}</b><span>${t}</span></li>`).join('');
+// 연혁 (다음 카페 '교회연혁' 글 기준) [연도, 월.일, 내용, 분류, 굵게]
+const T=[
+['1935','5.15','교회 설립 — 안두화 선교사의 한국교회 선교 희년사업으로 정해붕 씨 가정에서 첫 예배, 이후 조병석 씨 가정으로 옮겨 예배','예배당',1],
+['1936','7.','김달석 장로의 헌금 10원으로 우동댁 초가삼간 매입','예배당'],
+['1936','7.','안두화 선교사의 목재 원조로 10평 예배당 건립','예배당'],
+['1953','3.26','녹전교회(현 영천북부교회) 개척','개척·선교'],
+['1957','','예배당 10평 증축','예배당'],
+['1966','','예배당 8평 증축 (협소하여 신축하기로 함)','예배당'],
+['1968','2.20','현 대지 277평 위에 건평 45평 예배당 이전 신축 (지번 1243-2)','예배당',1],
+['1972','7.23','죽곡 기도소 개척 (여전도회 사업으로)','개척·선교'],
+['1977','4.','목사관 건립 (18평)','교육관·사택'],
+['1977','5.27','목사관 입택 (건립비 2,195,704원)','교육관·사택'],
+['1980','2.','교회 부지 219평 매입 (평당 3,000)','예배당'],
+['1980','2.28','교회당 10평 증축, 당회실 5평 (495만 원)','예배당'],
+['1983','2.15','교회 부지 100평 매입 (평당 6,500)','예배당'],
+['1983','3.19','교육관 건립 (40평), 사택 13평','교육관·사택'],
+['1983','5.19','교육관 헌당 (공사비 11,787,850)','교육관·사택'],
+['1991','1.17','성전 건축업자 선정 (정익건설 대표: 전태석 집사)','예배당'],
+['1991','2.29','성전건축 기공예배','예배당'],
+['1991','12.21','새 성전 헌당예배 — 지하 1층, 지상 3층 (대지 총 793평)','예배당',1],
+['1992','4.12','스룹바벨 찬양단 창단','시설·단체'],
+['1995','3.19','러시아 스보롭 사천교회 개척','개척·선교'],
+['1995','','목사관 완공 (30평), 관리인 사택 완공 (15평)','교육관·사택'],
+['1998','9.','중국 선교센터 건립','개척·선교'],
+['2000','11.14','교회 식당 건립 (40평)','시설·단체'],
+['2004','3.','목사관 2평 증축','교육관·사택'],
+['2004','3.','경로실 설치','시설·단체'],
+['2004','12.','에바다 중창단 창단','시설·단체'],
+['2007','12.9','교회당 냉난방기 설치','시설·단체'],
+['2008','4.11','사천교회 표지석 세움','시설·단체'],
+['2013','4.28','교육관 식당·화장실 리모델링 (2013.2.18 기공)','교육관·사택'],
+['2014','6.15','백합 여전도회실 건립 (15평)','시설·단체'],
+['2015','1.24','교회당 전등기구 일체 교체 (LED)','시설·단체'],
+['2017','2.19','박동빈 선교사 필리핀 파송','개척·선교'],
+['2026','','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일','',1]];
+{const g=[];T.forEach(e=>{const l=g[g.length-1];if(l&&l[0]===e[0])l[1].push(e);else g.push([e[0],[e]])});
+document.getElementById('tl').innerHTML=g.map(([y,es])=>`<li class="${es.some(e=>e[4])?'big':''}"><b>${y}</b>${es.map(([,d,t,c,b])=>`<div class="ev ${b?'big':''}"><time>${d}</time><span>${t}${c?`<i>${c}</i>`:''}</span></div>`).join('')}</li>`).join('');}
 
 const P=[['우복암',1967,1975.8],['김상우',1976.1,1985.1],['박문택',1985.1,1998.8],['김광수',1998.8,2006.1],['정연태',2006.2,2026.9,1]];
 const a=1965,z=2026.9,pc=x=>((x-a)/(z-a)*100).toFixed(1);
 document.getElementById('pbars').innerHTML=P.map(([n,s,e,c])=>`<div class="row ${c?'cur':''}"><span>${n}</span><div class="bar"><i style="left:${pc(s)}%;width:${pc(e)-pc(s)}%"></i>${c?'<em></em>':''}</div></div>`).join('');
+// [기간, 이름, 덧붙임]
+const rec=(id,L,cls)=>{const el=document.getElementById(id);if(cls)el.classList.add(cls);el.innerHTML=L.map(([d,n,x,c])=>`<li class="${c?'cur':''}"><span class="d">${d}</span><span class="n">${n}${x?`<small>${x}</small>`:''}</span></li>`).join('')};
+rec('plist',[
+['1954','<b>손영섭 목사</b>','1년간'],
+['1955.10','<b>박두영 목사</b>','사천·삼창·성천 시무, 1년간'],
+['1967–1975','<b>우복암 목사</b>','1967.3.10 부임, 1975.4.12 위임 – 1975.10.23 (9년 6개월)'],
+['1976–1985','<b>김상우 목사</b>','1976.2.13 부임, 1976.5.13 위임 – 1985.2.8 (9년 3개월)'],
+['1985–1998','<b>박문택 목사</b>','1985.2.8 부임, 1985.5.15 위임 – 1998.10 (13년 8개월)'],
+['1998–2006','<b>김광수 목사</b>','1998.11.3 부임, 2000.1.15 위임 – 2006.1.30 (7년 3개월)'],
+['2006–현재','<b>정연태 목사</b>','2006.3.27 부임, 2007.12.9 위임 – 현재',1]]);
+rec('early',[
+['1935.5.15','안두화 선교사','설립자'],
+['1937','박영수 장로 (청송 수락교회), 황 부인 (영천교회에서 파송)','동역'],
+['1938','유호준 조사'],
+['1939','김종하 조사','자천교회 겸임'],
+['1940','최원옥 전도사'],
+['1942(40)','조 부인','청송 복동교회 겸임'],
+['1942','김남덕 전도부인'],
+['1943','김종석 전도사, 김남득 동역','사천·자천·삼창·평천 4개처 시무'],
+['1945','김한술 전도사'],
+['1947','정환도 전도사'],
+['1948','홍순조 전도부인'],
+['1950.3','서동걸 전도인, 백도선 부인 동역','3년간'],
+['1956.11','김석표 전도사','2년간'],
+['1959.1','박석해 전도인, 최복난 부인 동역','8개월간'],
+['1959.10.18','박창립 전도인','4개월간'],
+['1960.3.3','조현구 전도인','1년 9개월간'],
+['1962.1.7','최황 전도인','1년 4개월간'],
+['1963.6.10','배영준 전도사, 김복선 동역','1년 3개월간'],
+['1964.10','이창우 강도사','2년 2개월간'],
+['1967.3.10','우복암 전도사','이후 담임목사']]);
+rec('edu',[
+['1982.4.1 – 1983.9.25','이상윤'],['1984.6.3 – 1985.12.7','김기태'],['1986.1.1 – 1986.9.27','손태진'],
+['1989.5.30','김영진'],['1992.1.12','장경숙'],['2000.1.2 – 2001.6.24','서문희'],['2001.7.1 – 2002.4.29','오상미'],
+['2002.5.5 – 2003.12.28','김헌태'],['2004.1.9 – 2005.12.31','고은혜'],['2006.5.7 – 2008.12.28','진삼열'],
+['2009.3.1 – 2009.10.4','권순용'],['2010.1.3 – 2011.3.6','김호연'],['2011.4.10 – 2012.12.23','안국희'],
+['2013.1.27 – 2013.7.14','김형훈'],['2013.8.11 – 2014.2.16','팽부영'],['2020.8.2 –','한재홍']]);
+rec('assoc',[
+['2014.2.23 – 2014.11.30','권순용'],
+['2014.12.31 – 2017.11.26','이정환','2017.4.4 목사 안수'],
+['2017.12.3 – 2020.7.26','이성호','2019.10.8 목사 안수'],
+['현재','박대일','',1]]);
+rec('miss',[['2017.2.19','박동빈','필리핀 나구나 주 삘라 뽀옥교회']]);
+rec('keeper',[['1998.9 – 2013.8.18','이창완'],['2013.10.6 – 2014.3.30','방원혁'],['2017.1 – 2020.1.26','황기철']]);
+
+// 임직 기록 [제목, [[날짜, 이름]...]]
+const O=[
+['장로 장립',[['1959.5.7','이언채'],['1969.9.4','김상용'],['1970.2.13','이경재'],['1976.11.23','이종호'],['1985.5.15','정동화'],['1988.10.3','장규환 성낙동 이인대 정충웅'],['2003.5.17','성석용 이태돈'],['2005.5.14','이영의 이성대'],['2007.12.9','김소용'],['2011.3.6','김오재 김상덕'],['2016.5.15','이창완'],['2019.12.1','서태옥']]],
+['원로장로 추대',[['1993.2.27','이언채'],['2002.6.23','김상용'],['2005.5.14','이종호'],['2007.1.7','정동화'],['2013.12.29','정충웅']]],
+['은퇴장로',[['2002.6.23','장규환'],['2006.1.1','성낙동'],['2007.12.9','이인대'],['2011.3.6','김소용'],['2016.5.15','이영의 김오재'],['2018.12.20','성석용'],['2019.12.1','이성대 김상덕']]],
+['협동장로',[['2016.12.25','김명복']]],
+['역대 영수',[['1955','김몽상'],['1957','이언채']]],
+['안수집사 (취임)',[['1960','김몽상'],['1970.2.13','성기필 이종호'],['1975.4.10','정경덕'],['1982.3.14','성만현 장규환 김해출 이종윤 정동화'],['1985.5.15','김태준 성낙동 이인대 정충웅'],['1988.10.3','김정호 김원출 김소용 임종태'],['1993.2.27','김신일 이영의 성석용 이성대 이태돈'],['2000.1.15','김오재 김상덕 정래훈 정규만'],['2003.5.17','이창완 김응완 박문식 (취임)'],['2005.5.14','정해만 이장락'],['2007.12.9','김일환 김주현'],['2011.3.6','황진용 김병규 이종화'],['2016.5.15','정준영 이희영 성도열 서태옥 (취임)'],['2019.12.1','이호성 정영수']]],
+['집사 은퇴',[['1981.12.25','김몽상 정경덕'],['1984.12.25','성만현'],['1995.1.8','성기필'],['1996.12.29','김태준'],['2006.1.1','김신일 정규만'],['2007.12.9','박문식'],['2008.12.28','김원출']]],
+['권사 안수 (취임)',[['1970.2.13','정위생'],['1975.4.10','정계향'],['1982.3.14','지말분 박말분 성복걸 신영숙'],['1988.10.3','임태연 조형태'],['1993.2.27','김순남 김도이 이정분'],['2000.1.15','김선이 성호선 박순분 서수조 오순득 이태영 방순옥 임말향 문옥희 최길양'],['2003.5.17','손유호 이대연 신말분'],['2005.5.14','문점례 최석란 박영희 장재옥'],['2007.12.9','조복선 이풍연 성남주 이금자 강정화'],['2011.3.6','전연옥 이외향 이신숙 안병숙 (취임)'],['2013.12.29','신영복 (취임) 성남주 (취임)'],['2016.5.15','김영미 구경옥 박공자 이윤선 윤종순 (취임)'],['2019.12.1','강영진 홍태옥 정귀옥 김미자 (취임)']]],
+['명예권사 추대',[['1996.2.11','조춘암 조병근']]],
+['권사 은퇴',[['1981.12.25','정위생'],['1989.12.31','정계향'],['1990.12.30','지말분'],['1995.1.8','김순남'],['2003.5.17','임태연'],['2006.1.1','조형태 김도이 이태영 신말분'],['2007.1.7','성복걸'],['2007.12.9','이정분 서수조'],['2011.3.6','장재옥 이금자'],['2014.12.28','문옥희 손유호 신영복'],['2015.12.27','이신숙'],['2017.12.31','김선이 임말향 최석란'],['2018.12.20','이대연'],['2019.12.1','오순득 최길양']]]];
+document.getElementById('ordin').innerHTML=O.map(([h,L],i)=>`<div class="hcard"><h3>${h}</h3><ul class="rec ord">${L.map(([d,n])=>`<li><span class="d">${d}</span><span class="n">${n.split(' ').join(' · ').replace(/ · \(/g,' (')}</span></li>`).join('')}</ul></div>`).join('');
+
+// 연혁 탭
+{const tabs=[...document.querySelectorAll('.htabs [role=tab]')];
+const sel=t=>{tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on})};
+tabs.forEach((b,i)=>{b.onclick=()=>sel(b);b.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=tabs[(i+k+tabs.length)%tabs.length];sel(n);n.focus();e.preventDefault()}}});}
 
 const ST=[['교역자',[['위임목사','정연태'],['부목사','박대일']],1],['시무장로',[['','김병규'],['','이희영'],['','이창완'],['','김일환'],['','황진용']]],['원로장로',[['','이종호'],['','정충웅']]],['은퇴장로',[['','성낙동'],['','이인대'],['','성석용'],['','이성대'],['','김상덕'],['','이태돈'],['','서태옥']]],['찬양대',[['지휘','이항덕']]],['반주',[['피아노','정예정'],['피아노','강정화'],['피아노','김주영'],['오르간','이수아']]]];
 document.getElementById('staffList').innerHTML=ST.map(([g,l,m])=>`<div class="sgrp ${m?'lead-row':''}"><h3>${g}</h3><div class="names">${l.map(([r,n])=>`<span>${r?`<small>${r}</small>`:''}${n}</span>`).join('')}</div></div>`).join('');
