@@ -271,8 +271,8 @@ img{height:auto}
   .wnow em{font-style:normal;font-size:14px;color:var(--mute)}
   .wnow strong{font-family:"Gowun Batang",serif;font-size:28px;color:var(--brick);line-height:1.2}
   .wsea{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .wsea li{display:flex;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:8px;background:var(--stone);font-size:14px;font-weight:500}
-  .wsea li span{color:var(--mute);font-weight:400}
+  .wsea li{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:8px;background:var(--stone);font-size:14px;font-weight:500;line-height:1.35}
+  .wsea li span{color:var(--mute);font-weight:400;font-size:12.5px}
   .wsea li.on{background:var(--brick);color:#fff}
   .wsea li.on span{color:#f6d9d1}
   .now{display:none}
@@ -476,8 +476,8 @@ img{height:auto}
         <dt>주소</dt><dd>경상북도 영천시 화남면 천문로 1223</dd>
         <dt>전화</dt><dd><a href="tel:0543360501" style="text-decoration:none;font-weight:700">054-336-0501</a></dd>
         <dt>주일예배</dt><dd>1부 오전 9시 · 2부 오전 11시 · 본당</dd>
-        <dt>오후찬양</dt><dd>오후 3시 · 본당</dd>
-        <dt>수요기도회</dt><dd>저녁 6시 30분 ~ 8시 (계절별)</dd>
+        <dt>오후찬양</dt><dd>오후 2시 · 본당</dd>
+        <dt>수요기도회</dt><dd>오후 6시 30분 ~ 8시 (계절별)</dd>
       </dl>
     </div>
     <div class="links">
@@ -501,11 +501,11 @@ img{height:auto}
 <script>
 {
 const W=[
- {n:'새벽기도회',t:['06:00','05:30','05:00','04:30'],p:'친교실'},
- {n:'주일 낮 1부 예배',t:['09:00','09:00','09:00','09:00'],p:'본당',m:1},
- {n:'주일 낮 2부 예배',t:['11:00','11:00','11:00','11:00'],p:'본당',m:1},
- {n:'오후 찬양예배',t:['15:00','15:00','15:00','15:00'],p:'본당'},
- {n:'수요기도회',t:['18:30','19:00','19:30','20:00'],p:'본당'}];
+ {n:'새벽기도회',t:['오전 6시','오전 5시 30분','오전 5시','오전 4시 30분'],p:'친교실'},
+ {n:'주일 낮 1부 예배',t:['오전 9시','오전 9시','오전 9시','오전 9시'],p:'본당',m:1},
+ {n:'주일 낮 2부 예배',t:['오전 11시','오전 11시','오전 11시','오전 11시'],p:'본당',m:1},
+ {n:'오후 찬양예배',t:['오후 2시','오후 2시','오후 2시','오후 2시'],p:'본당'},
+ {n:'수요기도회',t:['오후 6시 30분','오후 7시','오후 7시 30분','오후 8시'],p:'본당'}];
 document.getElementById('wtable').innerHTML=W.map(r=>`<tr class="${r.m?'main':''}"><td>${r.n}</td>${r.t.map(x=>`<td>${x}</td>`).join('')}<td class="place">${r.p}</td></tr>`).join('');
 const mo=new Date().getMonth()+1;
 const col=[1,2].includes(mo)?0:[3,11,12].includes(mo)?1:[4,5,9,10].includes(mo)?2:3;
@@ -520,7 +520,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('header'))setM(false)
 matchMedia('(min-width:761px)').addEventListener('change',()=>setM(false));}
 document.getElementById('nowmonth').innerHTML=`이번 달(${mo}월) 새벽기도회 <b>${W[0].t[col]}</b> · 수요기도회 <b>${W[4].t[col]}</b>`;
 
-const D=[['아동부','주일 13:15 · 소예배실'],['중·고등부','주일 12:50 · 교육관'],['청년부','주일 17:00 · 청년부실'],['직원예배','주일 08:00 · 목양실'],['권찰예배','금 10:00 · 11–3월 격주'],['목장예배','매월 첫 금요일 · 11–3월']];
+const D=[['아동부','주일 오후 1시 15분 · 소예배실'],['중·고등부','주일 오후 12시 50분 · 교육관'],['청년부','주일 오후 5시 · 청년부실'],['직원예배','주일 오전 8시 · 목양실'],['권찰예배','금 오전 10시 · 11–3월 격주'],['목장예배','매월 첫 금요일 · 11–3월']];
 document.getElementById('dept').innerHTML=D.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('');
 
 const N=[['모임','예결산 위원회 — 오후 3시 (당회원, 안수집사)'],['모임','연말 임시당회 — 16일(수) 수요예배 후'],['알림','다음 주일 청지기 임명, 2026–2027년 예결산을 위한 공동의회'],['알림','성탄축하발표 — 20일(주일) 오후예배'],['알림','각 부서 총회 명단 제출, 회계장부는 당회실에'],['알림','기부금영수증(연말정산) 12월 20일까지 신청'],['알림','2027년 달력 — 목장별로 사무실에서 받아 가세요']];
