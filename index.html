@@ -211,9 +211,16 @@ button.serm{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .jvnav button{width:40px;height:40px;padding:0;font-size:22px;line-height:1}
 .jvnav button:disabled{opacity:.35;cursor:default}
 .jvno{min-width:52px;text-align:center;font-size:15px}
-.jvstage{background:#e9e2dc;padding:12px;touch-action:pan-y pinch-zoom}
-.jvimg{display:block;width:100%;height:auto;aspect-ratio:1/2;background:#fffdf8;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.jvstage{background:#e9e2dc;padding:12px;touch-action:pan-x pan-y;overflow-x:auto;overflow-y:hidden}
+.jvimg{display:block;width:100%;max-width:none;height:auto;aspect-ratio:1/2;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fffdf8;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .jvimg{cursor:zoom-in}
+.jvstage.zoomed .jvimg{cursor:zoom-out}
+.jvstage.zoomed .jvzoom{display:none}
+.jzbar{position:sticky;bottom:14px;z-index:3;display:flex;justify-content:flex-end;padding:0 14px;margin-top:-58px;height:58px;align-items:flex-end;pointer-events:none}
+.jzbar span{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(40,16,10,.82);box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:auto}
+.jzbar button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.jzbar button:disabled{opacity:.35;cursor:default}
+.jzv{min-width:48px;text-align:center;color:#fff;font-size:13px}
 .jvzoom{position:absolute;right:22px;top:22px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:rgba(40,16,10,.78);color:#fff;cursor:pointer}
 .jvstage{position:relative}
 .flip{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at center,#3a2a24 0%,#160b07 100%);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
@@ -592,20 +599,41 @@ const bulHtml=()=>`<ul class="bul">${B.map(([d,f,n],i)=>`<li>${n?`<button type="
 const openBul=()=>openM('주보',bulHtml(),true);
 let jv=null; // 주보 보기: {i: 주보 번호, p: 쪽(0부터)}
 const jvSrc=(i,p)=>`${B[i][1].replace(/\.[a-z]+$/,'')}/p${p+1}.jpg`;
+let jz=1; // 주보 보기 확대 배율 (1~4)
+const jvStage=()=>mb.querySelector('.jvstage');
+const jzSet=(z,cx,cy)=>{const img=mb.querySelector('.jvimg'),st=jvStage();if(!img||!st)return;
+  z=Math.max(1,Math.min(4,z));const r=img.getBoundingClientRect();
+  if(cx===undefined){const v=st.getBoundingClientRect();cx=v.left+v.width/2;cy=Math.max(r.top,0)+Math.min(innerHeight,r.bottom)/2-Math.max(r.top,0)/2}
+  const fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;jz=z;img.style.width=(z*100)+'%';
+  const n=img.getBoundingClientRect();st.scrollLeft+=n.left+fx*n.width-cx;mbox.scrollTop+=n.top+fy*n.height-cy;
+  st.classList.toggle('zoomed',z>1.01);const l=mb.querySelector('.jzv');if(l)l.textContent=Math.round(z*100)+'%';
+  mb.querySelector('.jzout').disabled=z<=1.01;mb.querySelector('.jzin').disabled=z>=3.99};
 const jvShow=()=>{const {i,p}=jv,n=B[i][2],img=mb.querySelector('.jvimg');
   img.src=jvSrc(i,p);img.alt=`${kd(B[i][0])} 주보 ${p+1}쪽`;mb.querySelector('.jvno').textContent=`${p+1} / ${n}`;
   mb.querySelector('.jvprev').disabled=p===0;mb.querySelector('.jvnext').disabled=p===n-1;
-  mbox.scrollTop=0;[p-1,p+1].forEach(q=>{if(q>=0&&q<n)new Image().src=jvSrc(i,q)})};
+  jzSet(1);mbox.scrollTop=0;[p-1,p+1].forEach(q=>{if(q>=0&&q<n)new Image().src=jvSrc(i,q)})};
 const jvGo=d=>{if(!jv)return;const q=jv.p+d;if(q<0||q>=B[jv.i][2])return;jv.p=q;jvShow()};
-const openJv=i=>{const [d,f,n]=B[i];jv={i,p:0};
-  openM(`${kd(d)} 주보`,`<div class="jv"><div class="jvbar"><button type="button" class="jvback">‹ 목록</button><span class="jvnav"><button type="button" class="jvprev" aria-label="이전 쪽">‹</button><b class="jvno"></b><button type="button" class="jvnext" aria-label="다음 쪽">›</button></span><a class="jvdl" href="${f}" download="${dl(f)}">PDF ↓</a></div><div class="jvstage"><img class="jvimg" alt="" decoding="async"><button type="button" class="jvzoom">📖 책처럼 보기</button></div><p class="mnote">좌우로 밀거나 ‹ › 를 눌러 쪽을 넘깁니다. 주보를 누르면 전체 화면에서 책장을 넘기듯 볼 수 있습니다.</p></div>`);
+const openJv=i=>{const [d,f,n]=B[i];jv={i,p:0};jz=1;
+  openM(`${kd(d)} 주보`,`<div class="jv"><div class="jvbar"><button type="button" class="jvback">‹ 목록</button><span class="jvnav"><button type="button" class="jvprev" aria-label="이전 쪽">‹</button><b class="jvno"></b><button type="button" class="jvnext" aria-label="다음 쪽">›</button></span><a class="jvdl" href="${f}" download="${dl(f)}">PDF ↓</a></div><div class="jvstage"><img class="jvimg" alt="" decoding="async" draggable="false"><button type="button" class="jvzoom">📖 책처럼 보기</button></div><div class="jzbar"><span><button type="button" class="jzout" aria-label="축소">－</button><b class="jzv">100%</b><button type="button" class="jzin" aria-label="확대">＋</button></span></div><p class="mnote">두 손가락으로 벌리거나 두 번 누르면 확대됩니다(PC는 더블클릭·＋ 단추). 좌우로 밀거나 ‹ › 를 눌러 쪽을 넘기고, 📖 책처럼 보기를 누르면 전체 화면에서 책장을 넘기듯 볼 수 있습니다.</p></div>`);
   jvShow()};
 mb.addEventListener('click',e=>{const v=e.target.closest('.bview[data-i]');if(v)return openJv(+v.dataset.i);
-  if(e.target.closest('.jvback'))return openBul();if(e.target.closest('.jvzoom,.jvimg'))return openFlip();if(e.target.closest('.jvprev'))return jvGo(-1);if(e.target.closest('.jvnext'))return jvGo(1)});
-let tx=null,ty=0;
-mb.addEventListener('touchstart',e=>{if(!e.target.closest('.jvstage')||e.touches.length>1){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-mb.addEventListener('touchend',e=>{if(tx===null||!jv)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&(!visualViewport||visualViewport.scale<=1.01))jvGo(dx<0?1:-1)},{passive:true});
+  if(e.target.closest('.jvback'))return openBul();if(e.target.closest('.jvzoom'))return openFlip();if(e.target.closest('.jvprev'))return jvGo(-1);if(e.target.closest('.jvnext'))return jvGo(1);
+  if(e.target.closest('.jzin'))return jzSet(jz<1.5?1.5:jz<2?2:jz<3?3:4);if(e.target.closest('.jzout'))return jzSet(jz>3?3:jz>2?2:jz>1.5?1.5:1)});
+mb.addEventListener('dblclick',e=>{if(!e.target.closest('.jvimg'))return;e.preventDefault();jzSet(jz>1.01?1:2.5,e.clientX,e.clientY)});
+// 터치: 한 손가락 밀기(배율 1일 때 쪽 넘김), 두 번 탭(확대/원래대로), 두 손가락 벌리기(확대)
+let tx=null,ty=0,tt=0,lastTap=0,lastX=0,lastY=0,pin=null;
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+mb.addEventListener('touchstart',e=>{if(!e.target.closest('.jvstage')||e.target.closest('button')){tx=null;return}
+  if(e.touches.length===2){tx=null;pin={d:dist(e.touches),z:jz};e.preventDefault();return}
+  if(e.touches.length>2){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:false});
+mb.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2)return;e.preventDefault();
+  const t=e.touches;jzSet(pin.z*dist(t)/pin.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)},{passive:false});
+mb.addEventListener('touchend',e=>{if(pin){if(e.touches.length<2)pin=null;tx=null;return}
+  if(tx===null||!jv)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
+  if(Math.abs(dx)<10&&Math.abs(dy)<10&&Date.now()-tt<300){ // 탭
+    if(Date.now()-lastTap<320&&Math.hypot(t.clientX-lastX,t.clientY-lastY)<30){lastTap=0;e.preventDefault();jzSet(jz>1.01?1:2.5,t.clientX,t.clientY);return}
+    lastTap=Date.now();lastX=t.clientX;lastY=t.clientY;return}
+  if(jz<=1.01&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&(!visualViewport||visualViewport.scale<=1.01))jvGo(dx<0?1:-1)},{passive:false});
 addEventListener('keydown',e=>{if(M.hidden||!mb.querySelector('.jv')||!FL.hidden)return;if(e.key==='ArrowRight')jvGo(1);if(e.key==='ArrowLeft')jvGo(-1)});
 document.querySelectorAll('.js-bul').forEach(b=>b.addEventListener('click',openBul));
 // ---- 주보 책처럼 보기 (StPageFlip, MIT, js/page-flip.browser.js) ----

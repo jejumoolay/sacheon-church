@@ -5,7 +5,7 @@ const {chromium} = require('playwright');
   const [src, out, imgDir] = process.argv.slice(2);
   const b = await chromium.launch();
   try {
-    const p = await b.newPage({deviceScaleFactor: 1.75});
+    const p = await b.newPage({deviceScaleFactor: 2.5});
     await p.goto('file://' + src, {waitUntil: 'networkidle', timeout: 60000});
     await p.evaluate(() => document.fonts.ready);
     const fontsOk = await p.evaluate(() => document.fonts.check('700 16px "Noto Sans KR"') && document.fonts.check('900 16px "Noto Sans KR"'));
