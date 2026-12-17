@@ -385,7 +385,7 @@ img{height:auto}
         <div class="card">
           <div class="date">주보</div>
           <h3 id="bultitle">이번 주 주보</h3>
-          <p style="color:var(--mute);font-size:15px">최근 두 달 동안의 주보를 한글(hwp) 파일로 바로 내려받을 수 있습니다.</p>
+          <p style="color:var(--mute);font-size:15px">최근 두 달 동안의 주보를 PDF 파일로 바로 내려받을 수 있습니다.</p>
           <button type="button" class="more js-bul">주보 내려받기 →</button>
         </div>
       </div>
@@ -527,7 +527,7 @@ const N=[['모임','예결산 위원회 — 오후 3시 (당회원, 안수집사
 document.getElementById('nlist').innerHTML=N.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
 
 const LIVE={'id': '78cSOrpEu3Y', 'date': '12월 13일'};
-const B=[['2026.12.13', 'bulletins/2026-12-13.hwp'], ['2026.12.6', 'bulletins/2026-12-06.hwp'], ['2026.11.29', 'bulletins/2026-11-29.hwp'], ['2026.11.22', 'bulletins/2026-11-22.hwp'], ['2026.11.15', 'bulletins/2026-11-15.hwp'], ['2026.11.8', 'bulletins/2026-11-08.hwp'], ['2026.11.1', 'bulletins/2026-11-01.hwp'], ['2026.10.25', 'bulletins/2026-10-25.hwp'], ['2026.10.18', 'bulletins/2026-10-18.hwp']];
+const B=[['2026.12.13', 'bulletins/2026-12-13.pdf'], ['2026.12.6', 'bulletins/2026-12-06.pdf'], ['2026.11.29', 'bulletins/2026-11-29.pdf'], ['2026.11.22', 'bulletins/2026-11-22.pdf'], ['2026.11.15', 'bulletins/2026-11-15.pdf'], ['2026.11.8', 'bulletins/2026-11-08.pdf'], ['2026.11.1', 'bulletins/2026-11-01.pdf'], ['2026.10.25', 'bulletins/2026-10-25.pdf'], ['2026.10.18', 'bulletins/2026-10-18.pdf']];
 const S=[['26.9.6', '가죽옷을 지어 입히시니라', '창세기 3:16-21', 'rv0aybn2bcf9z11dcefchyv7w'], ['26.8.30', '거절할 줄 아는 사람', '열왕기상 1:1-4', 'rvvblgkorjxyas3v1s8qviroa'], ['26.8.23', '흔들리지 않는 나라', '히브리서 12:18-29', 'rv5xhaye6yhk2pcm1pcfsnv4o'], ['26.8.16', '성실함의 먹을 거리', '시편 37:1-6', 'rv5dgiuhhrftdo1pwbexk8vif'], ['26.8.9', '그리스도 예수 안의 자유', '갈라디아서 4:21-31', 'rvo796451gq16urx8wy1wi05g'], ['26.8.2', '믿는 자의 큰 가족관', '창세기 17:1-8', 'rvl4pq4lizqh1zwvtouif0oa4'], ['26.8.2', '좋은 것으로 채우셨느니라', '욥기 22:17-20', 'rvzg223p7mf5q0rb3bdpn1z8q'], ['26.7.19', '그날이 가까이', '히브리서 10:19-25', 'rvu61eml408f8u9uahc5y3x4c']];
 document.getElementById('serm').innerHTML=S.map(([d,t,v,k],i)=>`<button type="button" class="serm" data-i="${i}"><div class="d">${d}</div><div><h3>${t}</h3><span>${v}</span><span class="play">▶ 영상 보기</span></div></button>`).join('');
 
@@ -548,7 +548,7 @@ document.getElementById('serm').addEventListener('click',e=>{const b=e.target.cl
 
 const kd=x=>{const [y,m,d]=x.split('.');return `${y}년 ${m}월 ${d}일`};
 if(B.length)document.getElementById('bultitle').textContent=`${kd(B[0][0])} 주보`;
-const bulHtml=()=>`<ul class="bul">${B.map(([d,f])=>`<li><a href="${f}" download="sacheon-church-jubo-${f.split('/').pop()}"><b>${kd(d)}</b><span>내려받기 ↓</span></a></li>`).join('')}</ul><p class="mnote">한글(hwp) 파일입니다. 더 지난 주보는 <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">다음 카페 주보 게시판</a>에서 볼 수 있습니다.</p>`;
+const bulHtml=()=>`<ul class="bul">${B.map(([d,f])=>`<li><a href="${f}" download="sacheon-church-jubo-${f.split('/').pop()}"><b>${kd(d)}</b><span>내려받기 ↓</span></a></li>`).join('')}</ul><p class="mnote">휴대폰에서도 바로 볼 수 있는 PDF 파일입니다. 더 지난 주보는 <a href="https://cafe.daum.net/dpljh15/9FAy" target="_blank" rel="noopener">다음 카페 주보 게시판</a>에서 볼 수 있습니다.</p>`;
 document.querySelectorAll('.js-bul').forEach(b=>b.addEventListener('click',()=>openM('주보 내려받기',bulHtml(),true)));
 
 const T=[['1935','5월 15일, 정해붕 씨 가정에서 첫 예배 (안두화 선교사 · 김달석 장로 설립)',1],['1936','초가삼간 매입, 선교사의 목재 원조로 10평 예배당 건립'],['1953','녹전교회(현 영천북부교회) 개척'],['1968','현 대지 277평에 45평 예배당 이전 신축'],['1983','교육관 헌당'],['1991','12월 21일, 지하 1층·지상 3층 새 성전 헌당예배',1],['1992','스룹바벨 찬양단 창단'],['1995','러시아 스보롭 사천교회 개척'],['1998','중국 선교센터 건립'],['2004','에바다 중창단 창단'],['2017','박동빈 선교사 필리핀 파송'],['2026','교회창립 91주년 기념 · 어버이 · 외부자녀 초청주일',1]];

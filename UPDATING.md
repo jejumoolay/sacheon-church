@@ -14,6 +14,15 @@ python3 -I tools/sync.py /tmp/cafe.json
 - `const LIVE=` — 최신 "주일예배 실시간 방송" 유튜브 영상(모달로 재생)
 - `const S=` — 최근 주일설교 8편과 카카오TV 영상 id(모달로 재생)
 - `const B=` — 최근 두 달 주보. hwp 파일을 `bulletins/YYYY-MM-DD.hwp`로 받고, 두 달이 지난 파일은 지웁니다.
+  받은 hwp는 `tools/jubo/build.py`가 1단 6쪽 PDF(가로 150mm × 세로 300mm, `bulletins/YYYY-MM-DD.pdf`)로 바꾸고, 홈페이지는 PDF를 내려받게 합니다.
+
+### 주보 PDF (`tools/jubo/`)
+- 필요한 것: `pip install olefile`, node의 playwright(크로미움), 글꼴은 Google Fonts(Noto Sans KR)에서 받습니다.
+- 쪽 구성: 1 표지(교회 사진·표어·섬기는 분들) · 2 주일 낮 예배와 봉사위원 · 3 오후 찬양예배·수요기도회·새벽기도회 · 4 교회 소식과 월중 행사 · 5 향기로운 예물·선교지·성경공부/전도·예배시간 · 6 주간 성경공부와 목회 칼럼.
+- 표지 사진은 `tools/jubo/cover.jpg`(글자를 지운 사진), 교단 마크는 `tools/jubo/emblem.png`입니다. 표지 글자(창립일, 주년·호, 날짜, 표어, 섬기는 분들)는 그 주 hwp에서 읽어 얹습니다.
+- 디자인은 `jubo.css`, 쪽 구성과 내용 정리는 `build.py`, PDF 찍기는 `render.js`(쪽에 넘치면 글자를 줄여 맞춤)입니다.
+- 주보 틀이 크게 바뀌어 제목을 찾지 못하거나 한 쪽에 들어가지 않으면 변환을 멈춥니다. 그때 `sync.py`는 그 주를 hwp 링크로 두고 `경고: …`를 출력합니다. 이 경고가 나오면 문제로 보고 알립니다.
+- 확인: `python3 tools/jubo/build.py bulletins/날짜.hwp /tmp/t.pdf --html /tmp/t.html`
 
 ## 2. 직접 비교해서 고치는 부분
 
@@ -24,7 +33,7 @@ python3 -I tools/sync.py /tmp/cafe.json
 | 공지사항(9FEw) | 새 공지가 있으면 소식 카드 `N` 배열 맨 앞에 `['공지','…']`로 추가 |
 
 ## 규칙
-- 홈페이지 주소는 https://4000.podo.ne.kr 입니다. 저장소의 `CNAME`(도메인 연결), `favicon.ico`, `icons/`, `site.webmanifest`, `img/logo.png`는 지우거나 고치지 않습니다.
+- 홈페이지 주소는 https://4000.podo.ne.kr 입니다. 저장소의 `CNAME`(도메인 연결), `favicon.ico`, `icons/`, `site.webmanifest`, `img/logo.png`, `tools/jubo/cover.jpg`, `tools/jubo/emblem.png`는 지우거나 고치지 않습니다.
 - 카페에 있는 내용만 씁니다. 없는 정보는 지어내지 않습니다.
 - 다음 카페로 가는 링크는 새로 만들지 않습니다. 남겨 둔 곳은 "주일설교 동영상 전체 보기"와 주보 창의 "더 지난 주보" 두 곳뿐입니다.
 - 섬기는 분들, 주소·전화, 예배 시간, 연혁은 카페 글로 바꾸지 않습니다(교회 쪽에서 직접 알려준 내용).

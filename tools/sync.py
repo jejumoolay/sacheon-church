@@ -8,7 +8,9 @@
   const LIVE=...;  최신 "주일예배 실시간 방송" 유튜브 영상 id와 날짜
   const S=[...];   최근 주일설교 8편 [날짜, 제목, 성경 본문, 카카오TV 클립 id]
   const B=[...];   최근 두 달 주보 [주일 날짜, 파일 경로]
-주보 hwp 파일은 bulletins/YYYY-MM-DD.hwp로 내려받고, 두 달보다 오래된 파일은 지웁니다.
+주보 hwp 파일은 bulletins/YYYY-MM-DD.hwp로 내려받아 tools/jubo/build.py로 1단 6쪽 PDF(YYYY-MM-DD.pdf)를 만들고,
+홈페이지에서는 PDF를 내려받게 합니다. PDF 변환에 실패하면 그 주는 hwp를 그대로 걸고 "경고: …"를 출력합니다.
+두 달보다 오래된 파일은 지웁니다.
 바뀐 것이 있으면 "changed"를, 없으면 "unchanged"를 출력합니다.
 """
 import datetime as dt, json, os, re, subprocess, sys
@@ -84,6 +86,7 @@ def main():
 
     # 주보
     arts = [a for a in d["주보"]["articles"] if a.get("files") and a["files"][0].get("url")]
+    warnings = []
     if arts:
         newest = next_sunday(posted(arts[0]))
         os.makedirs(BDIR, exist_ok=True)
@@ -99,7 +102,19 @@ def main():
             if not os.path.exists(path):
                 subprocess.run(["curl", "-sfL", "--max-time", "60", "-o", path, f["url"]], check=True)
             keep.add(name)
-            B.append([f"{sun.year}.{sun.month}.{sun.day}", f"bulletins/{name}"])
+            link = name
+            if ext == ".hwp":  # 1단 6쪽 PDF로 바꿔서 그것을 내려받게 함
+                pdf = f"{sun.isoformat()}.pdf"
+                pp = os.path.join(BDIR, pdf)
+                if not os.path.exists(pp) or os.path.getmtime(pp) < os.path.getmtime(path):
+                    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "jubo", "build.py"), path, pp],
+                                       capture_output=True, text=True)
+                    if r.returncode != 0:
+                        warnings.append(r.stderr.strip() or f"{name} PDF 변환 실패")
+                if os.path.exists(pp):
+                    keep.add(pdf)
+                    link = pdf
+            B.append([f"{sun.year}.{sun.month}.{sun.day}", f"bulletins/{link}"])
         for old in os.listdir(BDIR):
             if old not in keep:
                 os.remove(os.path.join(BDIR, old))
@@ -110,6 +125,8 @@ def main():
         print("changed")
     else:
         print("unchanged")
+    for w in warnings:
+        print(f"경고: {w}")
 
 
 if __name__ == "__main__":
