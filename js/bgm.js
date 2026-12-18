@@ -1,5 +1,5 @@
-/* 사천교회 — 배경음악 「내마음의 종소리」
- * - 잔잔한 소리(25%)로 천천히 커지며 반복 재생
+/* 사천교회 — 배경음악 3곡 (내마음의 종소리 · 두려워 말라 · 아무것도 염려하지 말고)
+ * - 잔잔한 소리(25%)로 천천히 커지며, 3곡을 무작위 순서로 이어서 계속 재생
  * - 브라우저가 소리 자동재생을 막으면, 방문자가 화면을 처음 누르거나 키를 누를 때 시작
  * - 오른쪽 아래 ♪ 단추로 끄고 켜기 (끈 상태는 다음 방문에도 기억)
  * - 영상 팝업이 열려 있거나 다른 탭/앱으로 가면 잠시 멈춤
@@ -7,8 +7,23 @@
 (function () {
   'use strict';
   var VOL = 0.25, KEY = 'sacheon-bgm';
-  var au = new Audio('audio/bgm.mp3');
-  au.loop = true; au.preload = 'auto'; au.volume = 0;
+  var SONGS = [['audio/bgm.mp3', '내마음의 종소리'], ['audio/bgm2.mp3', '두려워 말라'], ['audio/bgm3.mp3', '아무것도 염려하지 말고']];
+  var order = [], pos = 0, last = -1;
+  function shuffle() {                       // 무작위 순서, 바로 앞 곡이 다시 처음에 오지 않게
+    order = SONGS.map(function (_, i) { return i; });
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+    if (order.length > 1 && order[0] === last) { order.push(order.shift()); }
+    pos = 0;
+  }
+  function song() { return SONGS[order[pos]]; }
+  shuffle();
+  var au = new Audio(song()[0]);
+  au.preload = 'auto'; au.volume = 0;
+  au.addEventListener('ended', function () {   // 다음 곡으로
+    last = order[pos]; pos++; if (pos >= order.length) shuffle();
+    au.src = song()[0]; label();
+    if (want && !held) au.play().catch(function () {});
+  });
 
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'bgm';
@@ -24,7 +39,7 @@
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
-    btn.title = on ? '배경음악 끄기 (내마음의 종소리)' : '배경음악 켜기 (내마음의 종소리)';
+    btn.title = (on ? '배경음악 끄기' : '배경음악 켜기') + ' — 지금 곡: ' + song()[1];
   }
   function fade(to, ms, done) {
     clearInterval(fadeT);
