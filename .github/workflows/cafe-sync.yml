@@ -71,6 +71,10 @@ jobs:
         run: |
           python3 -I tools/sync.py "$RUNNER_TEMP/cafe.json" $([ "$LIVE_ONLY" = true ] && echo --live-only) | tee "$RUNNER_TEMP/sync.log"
 
+      - name: 앨범 사진 목록 고치기
+        if: env.LIVE_ONLY != 'true'
+        run: python3 -I tools/album.py index.html
+
       - name: 바뀐 것이 있으면 커밋하고 푸시
         run: |
           find . -name __pycache__ -prune -exec rm -rf {} +

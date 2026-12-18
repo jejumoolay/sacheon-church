@@ -467,6 +467,50 @@ header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate
   .hero-copy>*{animation:none;opacity:1;transform:none}
   .reveal{opacity:1;transform:none;transition:none}
 }
+
+/* ===== 앨범 사진 크게 보기 (레이어 팝업) ===== */
+.gopen{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px;overflow:hidden;font:inherit}
+.gopen img{display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.gopen:hover img,.gopen:focus-visible img{transform:scale(1.04)}
+.gopen:focus-visible{outline:3px solid #e9b96a;outline-offset:3px}
+.gcount{position:absolute;right:12px;bottom:12px;padding:5px 11px;border-radius:999px;background:rgba(20,10,8,.72);color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(6px)}
+.gcount::before{content:"";display:inline-block;width:12px;height:10px;margin-right:6px;border:2px solid currentColor;border-radius:3px;vertical-align:-1px}
+.lb{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#0c0809;color:#fff;height:100vh;height:100dvh;touch-action:none;-webkit-user-select:none;user-select:none}
+.lb[hidden]{display:none}
+.lbtop{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;flex:0 0 auto}
+.lbtop .lbinfo{flex:1;min-width:0}
+.lbtop b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbtop span{font-size:13px;opacity:.7;letter-spacing:.04em}
+.lbtools{display:flex;gap:6px;align-items:center}
+.lb button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:999px;cursor:pointer}
+.lbtools button{width:42px;height:42px;font-size:20px;line-height:1}
+.lbtools .lbzv{min-width:54px;text-align:center;font-size:13px;font-weight:700;opacity:.85}
+.lb button:hover{background:rgba(255,255,255,.22)}
+.lb button:focus-visible{outline:2px solid #e9b96a;outline-offset:2px}
+.lbstage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.lbz{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.lbz img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none;cursor:zoom-in}
+.lb.zoomed .lbz img{cursor:grab}
+.lb.zoomed.drag .lbz img{cursor:grabbing}
+.lbz iframe{position:absolute;inset:0;margin:auto;width:min(100%,calc((100dvh - 190px)*16/9));aspect-ratio:16/9;height:auto;max-height:100%;border:0;background:#000}
+.lbload{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:3px solid rgba(255,255,255,.2);border-top-color:#e9b96a;border-radius:50%;animation:lbspin .8s linear infinite;pointer-events:none}
+@keyframes lbspin{to{transform:rotate(360deg)}}
+.lbprev,.lbnext{position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;font-size:28px!important;z-index:2;background:rgba(20,10,8,.5)!important}
+.lbprev{left:14px}.lbnext{right:14px}
+.lb.zoomed .lbprev,.lb.zoomed .lbnext{opacity:.25}
+.lbthumbs{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));scrollbar-width:thin;touch-action:pan-x}
+.lbthumbs button{flex:0 0 64px;height:64px;padding:0;border-radius:8px;overflow:hidden;opacity:.5;position:relative;background:#222}
+.lbthumbs button.on{opacity:1;box-shadow:0 0 0 2px #e9b96a}
+.lbthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.lbthumbs .vt::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
+.lbhint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(20,10,8,.6);font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+@media(max-width:760px){
+  .lbtop{padding:8px 8px 8px 14px}
+  .lbtools button{width:38px;height:38px}
+  .lbtools .lbzv{display:none}
+  .lbprev,.lbnext{display:none}
+  .lbthumbs button{flex-basis:52px;height:52px}
+}
 </style>
 </head>
 <body>
@@ -670,6 +714,15 @@ header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate
   </div>
 </section>
 
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbt">
+  <div class="lbtop">
+    <div class="lbinfo"><b id="lbt"></b><span id="lbn"></span></div>
+    <div class="lbtools"><button type="button" class="lbout" aria-label="축소">－</button><b class="lbzv">100%</b><button type="button" class="lbin" aria-label="확대">＋</button><button type="button" class="lbx" aria-label="닫기">✕</button></div>
+  </div>
+  <div class="lbstage" id="lbs"><div class="lbz"></div><button type="button" class="lbprev" aria-label="이전 사진">‹</button><button type="button" class="lbnext" aria-label="다음 사진">›</button><p class="lbhint" id="lbh">두 손가락으로 벌리거나 두 번 누르면 확대 · 좌우로 밀어 넘기기</p></div>
+  <div class="lbthumbs" id="lbth" aria-label="사진 목록"></div>
+</div>
 <section class="visit" id="visit">
   <div class="wrap vis">
     <div>
@@ -984,13 +1037,79 @@ tabs.forEach((b,i)=>{b.onclick=()=>sel(b);b.onkeydown=e=>{const k={ArrowRight:1,
 const ST=[['교역자',[['위임목사','정연태'],['부목사','박대일']],1],['시무장로',[['','김병규'],['','이희영'],['','이창완'],['','김일환'],['','황진용']]],['원로장로',[['','이종호'],['','정충웅']]],['은퇴장로',[['','성낙동'],['','이인대'],['','성석용'],['','이성대'],['','김상덕'],['','이태돈'],['','서태옥']]],['찬양대',[['지휘','이항덕']]],['반주',[['피아노','정예정'],['피아노','강정화'],['피아노','김주영'],['오르간','이수아']]]];
 document.getElementById('staffList').innerHTML=ST.map(([g,l,m])=>`<div class="sgrp ${m?'lead-row':''}"><h3>${g}</h3><div class="names">${l.map(([r,n])=>`<span>${r?`<small>${r}</small>`:''}${n}</span>`).join('')}</div></div>`).join('');
 
-const G=[['g7','특별새벽기도회 (총동원 새생명 전도)','2026년 11월 9–15일'],['g1','가족찬양대회','2026년 11월 15일'],['g5','성탄트리 점등식','2026년 12월 2일'],['g4','추수감사절 공동식사','2026년 11월 15일'],['g2','여름성경학교','2026년 8월 1–2일'],['g3','창립 91주년 · 어버이 초청주일','2026년 5월 10일'],['g6','여름성경학교','2026년 8월']];
+const G=[['g7','특별새벽기도회 (총동원 새생명 전도)','2026년 11월 9–15일',180],['g1','가족찬양대회','2026년 11월 15일',179],['g5','성탄트리 점등식','2026년 12월 2일',182],['g4','추수감사절 공동식사','2026년 11월 15일',181],['g2','여름성경학교','2026년 8월 1–2일',173],['g3','창립 91주년 · 어버이 초청주일','2026년 5월 10일',166],['g6','여름성경학교','2026년 8월',170]];
+const AM={"180":[["i","c703cf7da5167651b62f557857e6f6a12c18fd07"],["i","666bc184d7dc140333099dc9c857c48414595340"],["i","07c02c24a8486a878f0f5b2d06f3e18f8a99c859"],["i","747868834bac5a1227e3198376784e0bc8d97f2b"],["i","7b432310a4ce97968f05b171603fbae87c32b4fe"],["i","aeb04ede14cf1dff0d2d7b233e3df24cb15cfa32"],["i","490e871c30b272d7ee646fae01fd3cdcae240194"],["i","d27e621810611249cbaa24760da7d9019a63c60c"],["i","ce8e9ed3fb85a71f57308e87b2702182879726da"],["i","1caab415efa01ac8cb84040105e6014f4e367aae"]],"179":[["i","64ab8d48e0478e09cc1aa69d3a67038797b67fa3"],["i","4cf959b79a73dd267c40ac46d3288b4aa27170dc"],["i","10cde834a6838115bef6ab402c685b06ed418cfb"],["i","8114b99fef6eb805b549239ba4c23cd6c1128c70"],["i","a84074148c0085c80f35011c694ca853825a4c41"],["i","d8ed7c512585b205aff93a9ca2f971a32d72fbdd"],["i","492bc1cd00a8ba8fbfa03a558a37ceea32dffcda"],["i","2e8fcf3c3356a9e00e635f8d953b3a37293705ed"],["i","62fca1490b85e3dc93c9303b33a39f72837b5ee6"],["i","880fc985c0e59dd81c917b6c7e3f93fb08de3d01"],["i","5e5a9292649202d472f4144f3ac4635bca10bd42"],["i","329e8a95df367f1b25006d58f69713e374c59702"],["i","b1c85ce3df72c4d522cb95659070f30a2cf859d0"],["i","c754153617cbaeaed38a6820fb11be54a63369ab"],["i","4e6d625b218c45ad626fffb97f1f6ee52e918dd0"],["i","815bac4095e7ccc81f34ef712639461ee6f41e08"],["i","3830e6fe8bf84b27926d536317bb55dfaf794862"],["i","96146c54caccb24825fff13e617c6fa0eaef9e02"],["i","0db78c9eb2cacd677213cf3cef26f463e87b9360"]],"182":[["i","a32fba03437cb19ad42e23611ade7704fa3a95f2"],["i","094cd16d8f90038a739532aec65acf0e23036bbe"],["i","51e2cee7f5d3b3a883dcff93b20a37272c796a24"],["i","6e1b3c11f0519754103779440a7235302fa2601a"],["i","63acce4dfbb6a24b9494ec6badf9312e729e1e64"],["i","9bf29fc3091867d227d2800f063ba9bef3970aea"]],"181":[["i","4f5f07fa3d1e73b2614760b4655ad2af58110657"],["i","e8644ee71eb451c2a765c7c9716c7d28ce324ab8"],["i","39af9db8345ee1d965bf79d04293ca9cd5a8dd32"],["i","c9d740ffeb6fbbc10991fdf21d99a0e962b543a0"],["i","6d72ca1d8fb8de651f0c830ac2dfa801105e4be2"],["i","0e01f8618c498e08d1136ba07fa59e0221110ce9"],["i","ec45c904e911580f5ea41a957e444bf9d4c0d3e4"],["i","0eb46610b878bf250f4497daaecc8436a08a2de8"]],"173":[["i","b800ffb2f68707d5ab4de8451ea43c895e0e56e7"],["i","f7a066a136e134b315d2b43b21c418870169c93d"],["i","32908a00890e8aa43b595de226d0e26c239bb3e6"],["i","d3766fae2de5fd56571ff1fabcbcb16b31b70e7a"],["i","f66937420785c71acc930b915e644ebde7e8a2cb"],["i","c04480952bae9c75cac5aa0858996b4a247ffccc"],["i","69c6a3ff96473a142198a93d099d52c3470962a2"],["i","7f9b652167b671c61794303a2c89fab5612983ad"],["i","cd9ea8aae33bf09bee3a927e999b0f2947d816d5"],["i","50939e2352b530ace2f7fd466cda9465fe834b2a"],["i","f232f6a682dce1995d5311c4834417849debd764"],["i","28cedda00249fa1abe3f4a73d0c71b40f728cadb"],["i","a4ae6f5001d952bfee7fa7e0fd528582baf49fed"],["i","51aabeb05a07e70e452ba06cb745074b953c3dec"],["i","19deb57eaa207b69928a0bdda69c9b667ab0b99d"],["i","7079d3a77e62b1622d3b6db6c3bdedc76b2a5e0d"],["i","7c24e2d5743e6e695a730398ec8660f4856b58f3"],["i","fcdd691b5705195fd1cf7f8c8314aa6af128bfca"],["i","54997a6c182cd529bcabea64419345b4113e60d3"]],"166":[["i","d8faeb750fe86287a33df2cc9d03878358fabeee"],["i","4e6050ccc079c5c4071646df94546b17108ac5b3"],["i","ec10c935cba0bb7da68f14410f538156c1457ad2"],["i","4c5a9d773657d00c31206ce619ce296ecaed097d"],["i","b9be366379c70008bf6e29997b1439747fb14dfe"],["i","49b14bab49a565c488d753a28cf713e19688c487"],["i","3a103defa5cb445b6566ae3f089001d26448e45b"],["i","aa97ee4246567243d6b59c902be1aa8db2bbba59"],["i","a96a4f3e342cff41c2f1312ad5ba518fd1354841"],["i","4eada3b9bff953afad604abceb4a335b3800ad51"]],"170":[["i","e680279fe74cdd1dc261b3ba3f461f0c9c5f27d9"],["i","89c936a821153ae08b40bf843b1410acbe851058"],["i","38e3df7dbeec7d2710eae0fd8d99b0b3950ecced"],["i","25eddd82a0f7e64d91c196bae39ac2a56a0a9fce"],["i","438af12f5d95e8f59673a4ae810950abcbf8c8e1"],["i","89decae61a0ec694bf3af322011480ca07f51534"],["i","7fca6dd1dae7f31b4d1bf6ce5932184b6acb264b"],["i","bb5ce3e51b0e216ceb3f2795b86d878f7aaf2a6a"],["i","7ffb8ede1acaeec4ab1007d68cecc859f3953e0f"],["i","c6acde93e25a6fe0a7d31225c4c6787dc7c5c64a"],["i","fdfbca965a2cd01ce167628ff62cbf6081063078"],["i","e4869401073e5f3fcef407d1c02bce2fe494c999"],["i","6668e23ceb4ecec404ae28d08699be7a55638456"],["i","14a4bb6a9de0188dfbfd8c154daebc1e6260efa0"],["i","a79efc2a25b7d4e8a70d99c07d95433ec1e720b2"],["i","5bbf9425de08552c957fecc4a686365171286e19"],["i","21e372a35559466dab96879ab9c94b3c58898611"],["i","1f023e03b22ad278843da52f33a5e0ef25bb1630"],["i","12721002de39bf358b4c13c19d649600f1b052c9"],["i","da972567620ed248450de956bb454feb0163c24f"]]};
 const rail=document.getElementById('rail');
-rail.innerHTML=G.map(([f,t,d])=>`<figure><img src="img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
+rail.innerHTML=G.map(([f,t,d,id],n)=>`<figure><button type="button" class="gopen" data-n="${n}" aria-label="${t} 사진 모두 보기"><img src="img/${f}.jpg" alt="${t}" loading="lazy">${AM[id]?`<span class="gcount">${AM[id].filter(x=>x[0]==='i').length}${AM[id].some(x=>x[0]!=='i')?' · 영상 '+AM[id].filter(x=>x[0]!=='i').length:''}</span>`:''}</button><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
+rail.addEventListener('click',e=>{const b=e.target.closest('.gopen');if(b)openLB(+b.dataset.n,b)});
 const step=dir=>rail.scrollBy({left:dir*(rail.firstElementChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 document.getElementById('prev').onclick=()=>step(-1);
 document.getElementById('next').onclick=()=>step(1);
 rail.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+{/* 앨범: 사진을 누르면 그 카페 글의 사진·동영상 전체를 레이어 팝업으로 */
+const LB=document.getElementById('lb'),lbz=LB.querySelector('.lbz'),lbs=document.getElementById('lbs'),lbth=document.getElementById('lbth'),lbzv=LB.querySelector('.lbzv');
+const CA=h=>'https%3A%2F%2Ft1.daumcdn.net%2Fcafeattach%2F1YgRS%2F'+h;
+const BIG=h=>'https://img1.daumcdn.net/thumb/R2000x0/?fname='+CA(h),TH=h=>'https://img1.daumcdn.net/thumb/C160x160/?fname='+CA(h);
+let L=null,li=0,lz=1,ltx=0,lty=0,lbBack=null;
+const lbApply=()=>{lbz.style.transform=`translate(${ltx}px,${lty}px) scale(${lz})`;LB.classList.toggle('zoomed',lz>1.01);lbzv.textContent=Math.round(lz*100)+'%'};
+const lbClamp=()=>{const W=lbs.clientWidth,H=lbs.clientHeight;ltx=Math.min(0,Math.max(W-W*lz,ltx));lty=Math.min(0,Math.max(H-H*lz,lty))};
+const lbZoom=(nz,px,py)=>{if(!L||L.m[li][0]!=='i')return;const W=lbs.clientWidth,H=lbs.clientHeight;px=px??W/2;py=py??H/2;nz=Math.min(5,Math.max(1,nz));ltx=px-(px-ltx)*nz/lz;lty=py-(py-lty)*nz/lz;lz=nz;lbClamp();lbApply()};
+const lbReset=()=>{lz=1;ltx=lty=0;lbApply()};
+function lbShow(i){
+  const n=L.m.length;li=(i+n)%n;lbReset();const [k,v]=L.m[li];
+  lbz.innerHTML=k==='i'?`<div class="lbload"></div><img alt="${L.t} 사진 ${li+1}" draggable="false" decoding="async">`
+    :`<iframe src="${k==='k'?`https://kakaotv.daum.net/embed/player/cliplink/${v}?service=daum_cafe`:`https://www.youtube.com/embed/${v}?rel=0&playsinline=1`}" title="${L.t} 영상" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
+  if(k==='i'){const im=lbz.querySelector('img');im.onload=im.onerror=()=>{const s=lbz.querySelector('.lbload');if(s)s.remove()};im.src=BIG(v)}
+  document.getElementById('lbn').textContent=`${li+1} / ${n}`;
+  [...lbth.children].forEach((b,j)=>{b.classList.toggle('on',j===li);b.setAttribute('aria-current',j===li?'true':'false')});
+  const on=lbth.children[li];if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+  [1,-1].forEach(d=>{const x=L.m[(li+d+n)%n];if(x[0]==='i')new Image().src=BIG(x[1])});
+}
+function openLB(n,from){
+  const [f,t,d,id]=G[n],m=AM[id];if(!m||!m.length)return;
+  L={t,m};lbBack=from||document.activeElement;
+  document.getElementById('lbt').textContent=`${t} · ${d}`;
+  lbth.innerHTML=m.map(([k,v],j)=>`<button type="button" data-j="${j}" aria-label="${j+1}번째 ${k==='i'?'사진':'영상'}"${k!=='i'?' class="vt"':''}>${k==='i'?`<img src="${TH(v)}" alt="" loading="lazy">`:''}</button>`).join('');
+  LB.hidden=false;document.body.style.overflow='hidden';lbShow(0);
+  const h=document.getElementById('lbh');h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>h.style.opacity=0,3500);
+  LB.querySelector('.lbx').focus();
+}
+function closeLB(){LB.hidden=true;lbz.innerHTML='';document.body.style.overflow='';if(lbBack)lbBack.focus()}
+LB.addEventListener('click',e=>{
+  if(e.target.closest('.lbx'))return closeLB();
+  if(e.target.closest('.lbprev'))return lbShow(li-1);
+  if(e.target.closest('.lbnext'))return lbShow(li+1);
+  if(e.target.closest('.lbin'))return lbZoom(lz*1.5);
+  if(e.target.closest('.lbout'))return lbZoom(lz/1.5);
+  const t=e.target.closest('.lbthumbs button');if(t)lbShow(+t.dataset.j);
+});
+document.addEventListener('keydown',e=>{if(LB.hidden)return;
+  if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')lbShow(li-1);else if(e.key==='ArrowRight')lbShow(li+1);
+  else if(e.key==='+'||e.key==='=')lbZoom(lz*1.5);else if(e.key==='-')lbZoom(lz/1.5);
+  else if(e.key==='Tab'){const f=[...LB.querySelectorAll('button,iframe')].filter(x=>x.offsetParent);const a=f[0],b=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
+lbs.addEventListener('wheel',e=>{if(!L||L.m[li][0]!=='i')return;e.preventDefault();const r=lbs.getBoundingClientRect();lbZoom(lz*Math.exp(-e.deltaY*.0022),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let lbPT='mouse';lbs.addEventListener('dblclick',e=>{if(lbPT!=='mouse')return;const r=lbs.getBoundingClientRect();lz>1.01?lbReset():lbZoom(2.5,e.clientX-r.left,e.clientY-r.top)});
+const LP=new Map();let g0=null,lastTap=0;
+lbs.addEventListener('pointerdown',e=>{lbPT=e.pointerType;if(e.target.closest('button'))return;lbs.setPointerCapture(e.pointerId);LP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=lbs.getBoundingClientRect(),ps=[...LP.values()];
+  if(ps.length===2){const[a,b]=ps;g0={d:Math.hypot(a.x-b.x,a.y-b.y),z:lz,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:ltx,ty:lty,pinch:true}}
+  else g0={x:e.clientX,y:e.clientY,tx:ltx,ty:lty,t:Date.now(),moved:false};
+  if(lz>1.01)LB.classList.add('drag')});
+lbs.addEventListener('pointermove',e=>{if(!LP.has(e.pointerId)||!g0)return;LP.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...LP.values()],r=lbs.getBoundingClientRect();
+  if(g0.pinch&&ps.length===2){const[a,b]=ps,d=Math.hypot(a.x-b.x,a.y-b.y),nz=Math.min(5,Math.max(1,g0.z*d/g0.d)),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+    ltx=mx-(g0.mx-g0.tx)*nz/g0.z;lty=my-(g0.my-g0.ty)*nz/g0.z;lz=nz;lbClamp();lbApply();return}
+  if(g0.pinch)return;const dx=e.clientX-g0.x,dy=e.clientY-g0.y;if(Math.abs(dx)+Math.abs(dy)>6)g0.moved=true;
+  if(lz>1.01){ltx=g0.tx+dx;lty=g0.ty+dy;lbClamp();lbApply()}else{lbz.style.transform=`translateX(${dx}px)`}});
+const lbUp=e=>{if(!LP.has(e.pointerId))return;LP.delete(e.pointerId);LB.classList.remove('drag');if(!g0)return;
+  if(g0.pinch){if(LP.size===0)g0=null;else{const[a]=[...LP.values()];g0={x:a.x,y:a.y,tx:ltx,ty:lty,t:Date.now(),moved:true}}return}
+  const dx=e.clientX-g0.x,dy=e.clientY-g0.y;
+  if(lz<=1.01){if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){lbShow(li+(dx<0?1:-1))}else{lbApply();if(Math.abs(dy)>110&&Math.abs(dy)>Math.abs(dx)*1.5)closeLB()}}
+  if(!g0.moved&&e.pointerType!=='mouse'){const now=Date.now(),r=lbs.getBoundingClientRect();if(now-lastTap<320){lz>1.01?lbReset():lbZoom(2.5,e.clientX-r.left,e.clientY-r.top);lastTap=0}else lastTap=now}
+  g0=null};
+lbs.addEventListener('pointerup',lbUp);lbs.addEventListener('pointercancel',lbUp);
+addEventListener('resize',()=>{if(!LB.hidden){lbClamp();lbApply()}});
+window.openLB=openLB;}
+
 }
 </script>
 <script src="js/sparkle.js" defer></script>
