@@ -798,7 +798,7 @@ let back=null;
 const openM=(title,html,narrow)=>{back=document.activeElement;mt.textContent=title;mb.innerHTML=html;mbox.classList.toggle('narrow',!!narrow);mbox.classList.toggle('video',html.includes('class="vid"'));mbox.classList.toggle('jvm',html.includes('class="jv"'));if(!html.includes('class="jv"'))jv=null;M.hidden=false;document.body.style.overflow='hidden';document.getElementById('mclose').focus()};
 const closeM=()=>{if(typeof closeFlip==='function')closeFlip();M.hidden=true;jv=null;mb.innerHTML='';document.body.style.overflow='';back&&back.focus()};
 const video=src=>`<div class="vid"><iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="동영상"></iframe></div>`;
-document.getElementById('mclose').onclick=closeM;
+document.getElementById('mclose').onclick=closeM;window.closeM=closeM;
 M.addEventListener('click',e=>{if(e.target===M)closeM()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden&&FL.hidden)closeM()});
 
@@ -922,7 +922,7 @@ const openFlip=()=>{if(!jv)return;fp=jv.p;const f=B[jv.i][1],a=document.getEleme
   loadPF().then(fBuild).catch(err=>{fno.textContent='책 보기를 불러오지 못했습니다'})};
 const closeFlip=()=>{if(FL.hidden)return;if(pf){fp=pf.getCurrentPageIndex();try{pf.destroy()}catch(_){}pf=null}fst.innerHTML='';FL.hidden=true;
   if(jv){jv.p=fp;jvShow()}};
-document.getElementById('fclose').onclick=closeFlip;
+document.getElementById('fclose').onclick=closeFlip;window.closeFlip=closeFlip;
 document.getElementById('fprev').onclick=()=>{if(pf){fzSet(1);pf.flipPrev()}};
 document.getElementById('fnext').onclick=()=>{if(pf){fzSet(1);pf.flipNext()}};
 addEventListener('keydown',e=>{if(FL.hidden)return;if(e.key==='Escape'){e.preventDefault();closeFlip()}else if(e.key==='ArrowRight'&&pf){fzSet(1);pf.flipNext()}else if(e.key==='ArrowLeft'&&pf){fzSet(1);pf.flipPrev()}else if(e.key==='+'||e.key==='=')document.getElementById('fzin').click();else if(e.key==='-')document.getElementById('fzout').click()});
@@ -1108,7 +1108,15 @@ const lbUp=e=>{if(!LP.has(e.pointerId))return;LP.delete(e.pointerId);LB.classLis
   g0=null};
 lbs.addEventListener('pointerup',lbUp);lbs.addEventListener('pointercancel',lbUp);
 addEventListener('resize',()=>{if(!LB.hidden){lbClamp();lbApply()}});
-window.openLB=openLB;}
+window.openLB=openLB;window.closeLB=closeLB;}
+/* 팝업이 떠 있을 때 휴대폰 뒤로가기(브라우저 뒤로)를 누르면 페이지를 떠나지 않고 맨 위 팝업만 닫기 */
+{const LAY={modal:()=>closeM(),flip:()=>closeFlip(),lb:()=>closeLB()},stk=[];let skip=0,owe=0;
+const watch=id=>{const el=document.getElementById(id);if(!el)return;new MutationObserver(()=>{
+  if(!el.hidden){if(!stk.includes(id)){stk.push(id);history.pushState({layer:id},'')}}
+  else{const k=stk.indexOf(id);if(k<0)return;stk.splice(k,1);if(!owe)setTimeout(()=>{if(owe){skip++;history.go(-owe);owe=0}},0);owe++}
+}).observe(el,{attributes:true,attributeFilter:['hidden']})};
+Object.keys(LAY).forEach(watch);
+addEventListener('popstate',()=>{if(skip){skip--;return}const id=stk.pop();if(id)LAY[id]()});}
 
 }
 </script>
