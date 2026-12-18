@@ -28,6 +28,13 @@ def get(url):
     return r.stdout.decode("utf-8", "ignore")
 
 
+def today():
+    """한국 시간 오늘 날짜를 카페 목록과 같은 꼴(26.12.18)로."""
+    import datetime
+    k = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    return k.strftime("%y.%m.%d")
+
+
 def articles(fld):
     s = get(f"{BASE}/bbs_list?grpid={GRP}&fldid={fld}&listnum=20")
     out = []
@@ -36,8 +43,11 @@ def articles(fld):
         def g(k):
             x = re.search(k + r":\s*'((?:[^'\\]|\\.)*)'", b)
             return x.group(1).encode().decode("unicode_escape") if x else ""
+        date = g("created")
+        if re.fullmatch(r"\d{1,2}:\d{2}", date):  # 오늘 올린 글은 날짜 대신 시각(예: 11:54)만 나옴
+            date = today()
         out.append({"id": g("dataid"), "depth": g("bbsdepth"), "title": g("title"),
-                    "date": g("created"), "author": g("author")})
+                    "date": date, "author": g("author")})
     return out
 
 
