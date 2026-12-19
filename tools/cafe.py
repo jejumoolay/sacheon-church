@@ -22,10 +22,10 @@ BASE = "https://cafe.daum.net/_c21_"
 # 가끔 있어(하루에 0~2번), 한 번 더 시도해 보고 왜 실패했는지(접속·TLS·응답 어느 단계에서
 # 얼마나 걸렸는지, curl 종료 코드, HTTP 코드, 상대 IP)를 로그에 남긴다.
 UA = "Mozilla/5.0"
-ATTEMPTS = 3               # 한 주소를 시도하는 횟수
+ATTEMPTS = 4               # 한 주소를 시도하는 횟수
 CONNECT_TIMEOUT = 15       # 접속(TLS 포함)까지 기다리는 최대 초
 READ_TIMEOUT = 30          # 한 번의 요청 전체를 기다리는 최대 초
-RETRY_WAIT = (5, 15)       # 실패 후 다시 시도하기 전에 쉬는 초
+RETRY_WAIT = (10, 30, 90)  # 실패 후 다시 시도하기 전에 쉬는 초 (잠깐 막혔다 풀리는 경우까지 기다림)
 STATS = {"n": 0, "retries": 0, "max": 0.0}
 BOARDS = {"9Fa7": "교회소식", "9FAy": "주보", "9GKT": "교회영상", "9Ig3": "주일설교",
           "9EsJ": "앨범", "9FEw": "공지사항"}

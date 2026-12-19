@@ -41,11 +41,18 @@ jobs:
 
       - name: 카페 읽기
         run: |
-          if [ "$LIVE_ONLY" = true ]; then
-            python3 -I tools/cafe.py --only 9GKT > "$RUNNER_TEMP/cafe.json"
-          else
-            python3 -I tools/cafe.py > "$RUNNER_TEMP/cafe.json"
-          fi
+          # 카페가 잠깐 응답하지 않을 때를 대비해: cafe.py 안에서 주소마다 4번까지 시도하고,
+          # 그래도 실패하면 3분 쉬었다가 전체를 한 번 더 읽음
+          for try in 1 2; do
+            if [ "$LIVE_ONLY" = true ]; then
+              python3 -I tools/cafe.py --only 9GKT > "$RUNNER_TEMP/cafe.json" && break
+            else
+              python3 -I tools/cafe.py > "$RUNNER_TEMP/cafe.json" && break
+            fi
+            if [ "$try" = 2 ]; then exit 1; fi
+            echo "::warning::카페 읽기 실패 — 3분 뒤 다시 시도합니다"
+            sleep 180
+          done
           # 게시판을 하나라도 못 읽으면(접속 실패·카페 구조 변경) 홈페이지를 고치지 않고 실패로 끝냄
           python3 -I - "$RUNNER_TEMP/cafe.json" <<'PY'
           import json, sys
