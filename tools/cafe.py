@@ -13,19 +13,68 @@
 출력에서 주일설교 글의 "kakao"는 카카오TV 클립 id(설교 영상),
 주보 글의 "files"는 {name, url} (url에서 로그인 없이 hwp 파일을 받을 수 있음)입니다.
 """
-import html, json, re, subprocess, sys, os
+import html, json, re, subprocess, sys, os, time
 
 GRP = "1YgRS"
 BASE = "https://cafe.daum.net/_c21_"
+
+# 통신 설정(2026-12-19 추가): GitHub 서버에서 카페 응답이 60초씩 멈춘 채 끝나는 일이
+# 가끔 있어(하루에 0~2번), 한 번 더 시도해 보고 왜 실패했는지(접속·TLS·응답 어느 단계에서
+# 얼마나 걸렸는지, curl 종료 코드, HTTP 코드, 상대 IP)를 로그에 남긴다.
+UA = "Mozilla/5.0"
+ATTEMPTS = 3               # 한 주소를 시도하는 횟수
+CONNECT_TIMEOUT = 15       # 접속(TLS 포함)까지 기다리는 최대 초
+READ_TIMEOUT = 30          # 한 번의 요청 전체를 기다리는 최대 초
+RETRY_WAIT = (5, 15)       # 실패 후 다시 시도하기 전에 쉬는 초
+STATS = {"n": 0, "retries": 0, "max": 0.0}
 BOARDS = {"9Fa7": "교회소식", "9FAy": "주보", "9GKT": "교회영상", "9Ig3": "주일설교",
           "9EsJ": "앨범", "9FEw": "공지사항"}
 READ_TOP = {"9Fa7": 2, "9GKT": 3, "9Ig3": 10, "9EsJ": 3, "9FEw": 1, "9FAy": 12}
 
 
-def get(url):
-    r = subprocess.run(["curl", "-sL", "--max-time", "60", "-A", "Mozilla/5.0", url],
+def _fetch(url):
+    """curl로 한 번 요청. (본문, 성공 여부, 걸린 초, 진단 문자열)을 돌려준다."""
+    meta_fmt = ("__CURL_META__ http=%{http_code} dns=%{time_namelookup} conn=%{time_connect}"
+                " tls=%{time_appconnect} first=%{time_starttransfer} total=%{time_total} ip=%{remote_ip}")
+    r = subprocess.run(["curl", "-sS", "-L", "--connect-timeout", str(CONNECT_TIMEOUT),
+                        "--max-time", str(READ_TIMEOUT), "-A", UA, "-w", "\n" + meta_fmt, url],
                        capture_output=True)
-    return r.stdout.decode("utf-8", "ignore")
+    out = r.stdout.decode("utf-8", "ignore")
+    err = r.stderr.decode("utf-8", "replace").strip()
+    body, _, meta = out.rpartition("__CURL_META__")
+    meta = meta.strip()
+    m = re.search(r"http=(\d+)", meta)
+    code = int(m.group(1)) if m else 0
+    m = re.search(r"total=([\d.]+)", meta)
+    total = float(m.group(1)) if m else 0.0
+    ok = r.returncode == 0 and code == 200 and body.strip() != ""
+    detail = f"curl exit={r.returncode}, {meta}"
+    if err:
+        detail += f", stderr={err}"
+    return body, ok, total, detail
+
+
+def get(url, need=None):
+    """페이지를 읽는다. 실패(통신 오류·HTTP 200 아님·need 조건 미충족)면 잠깐 쉬었다 다시 시도."""
+    for attempt in range(1, ATTEMPTS + 1):
+        body, ok, total, detail = _fetch(url)
+        STATS["n"] += 1
+        STATS["max"] = max(STATS["max"], total)
+        if ok and need and not need(body):
+            m = re.search(r"<title[^>]*>(.*?)</title>", body, re.S | re.I)
+            title = re.sub(r"\s+", " ", html.unescape(m.group(1))).strip() if m else ""
+            ok = False
+            detail += f", 기대한 내용 없음(title={title!r}, 길이={len(body)})"
+        if ok:
+            if attempt > 1:
+                STATS["retries"] += 1
+            if total > 10:
+                print(f"[카페 읽기] 느린 응답 {total:.1f}초: {url}", file=sys.stderr, flush=True)
+            return body
+        print(f"[카페 읽기] 실패 {attempt}/{ATTEMPTS}: {url} ({detail})", file=sys.stderr, flush=True)
+        if attempt < ATTEMPTS:
+            time.sleep(RETRY_WAIT[attempt - 1])
+    raise RuntimeError(f"카페 페이지를 {ATTEMPTS}번 시도했지만 읽지 못했습니다: {url}\n  마지막 결과: {detail}")
 
 
 def today():
@@ -36,7 +85,7 @@ def today():
 
 
 def articles(fld):
-    s = get(f"{BASE}/bbs_list?grpid={GRP}&fldid={fld}&listnum=20")
+    s = get(f"{BASE}/bbs_list?grpid={GRP}&fldid={fld}&listnum=20", need=lambda b: "articles.push" in b)
     out = []
     for m in re.finditer(r"articles\.push\(\{(.*?)\}\);", s, re.S):
         b = m.group(1)
@@ -88,6 +137,8 @@ def main():
                     subprocess.run(["curl", "-s", "-o", f"{img_dir}/a{a['id']}_{k}.jpg",
                                     f"https://img1.daumcdn.net/thumb/R1200x0/?fname=https%3A%2F%2Ft1.daumcdn.net%2Fcafeattach%2F1YgRS%2F{h}"])
     json.dump(res, sys.stdout, ensure_ascii=False, indent=1)
+    print(f"[카페 읽기] 요청 {STATS['n']}건(재시도 성공 {STATS['retries']}건), 가장 느린 응답 {STATS['max']:.1f}초",
+          file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
