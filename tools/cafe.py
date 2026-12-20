@@ -23,8 +23,8 @@ BASE = "https://cafe.daum.net/_c21_"
 # 얼마나 걸렸는지, curl 종료 코드, HTTP 코드, 상대 IP)를 로그에 남긴다.
 UA = "Mozilla/5.0"
 ATTEMPTS = 4               # 한 주소를 시도하는 횟수
-CONNECT_TIMEOUT = 15       # 접속(TLS 포함)까지 기다리는 최대 초
-READ_TIMEOUT = 30          # 한 번의 요청 전체를 기다리는 최대 초
+CONNECT_TIMEOUT = 30       # 접속(TLS 포함)까지 기다리는 최대 초(연결이 늦게 잡히는 경우까지 기다림)
+READ_TIMEOUT = 60          # 한 번의 요청 전체를 기다리는 최대 초
 RETRY_WAIT = (10, 30, 90)  # 실패 후 다시 시도하기 전에 쉬는 초 (잠깐 막혔다 풀리는 경우까지 기다림)
 STATS = {"n": 0, "retries": 0, "max": 0.0}
 BOARDS = {"9Fa7": "교회소식", "9FAy": "주보", "9GKT": "교회영상", "9Ig3": "주일설교",
