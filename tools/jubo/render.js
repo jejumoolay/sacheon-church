@@ -13,7 +13,7 @@ const {chromium} = require('playwright');
     const bad = await p.evaluate(() => {
       const res = [];
       document.querySelectorAll('.pg:not(.cover) .body').forEach((el, i) => {
-        let fs = 10.5;
+        let fs = parseFloat(el.dataset.fs || '10.5');  // 특별 주보는 큰 글씨에서 시작
         el.style.fontSize = fs + 'pt';
         while (el.scrollHeight > el.clientHeight + 1 && fs > 7) { fs -= 0.25; el.style.fontSize = fs + 'pt'; }
         if (el.scrollHeight > el.clientHeight + 1) res.push(`${i + 2}쪽 내용이 너무 길어 한 쪽에 들어가지 않습니다`);

@@ -48,6 +48,24 @@ def next_sunday(d):
     return d + dt.timedelta(days=(6 - d.weekday()) % 7)
 
 
+def bulletin_day(a):
+    """주보 날짜: 제목의 날짜(2026.12.20) → 없고 '성탄'이 들어가면 그해 12월 25일 → 아니면 올린 날 다음 주일.
+    (성탄 주보를 다음 주일로 잡으면 같은 날짜의 송년주일 주보와 겹쳐 내려받지 못하게 됨)"""
+    m = re.search(r"(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})", a["title"])
+    p = posted(a)
+    if m:
+        try:
+            t = dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            if -3 <= (t - p).days <= 10:   # 제목 날짜 오타(엉뚱한 해·달)는 쓰지 않음
+                return t
+        except ValueError:
+            pass
+    if "성탄" in a["title"]:
+        y = re.search(r"(\d{4})\s*년", a["title"])
+        return dt.date(int(y.group(1)) if y else p.year, 12, 25)
+    return next_sunday(p)
+
+
 def sermon(a):
     t = a["title"]
     m = re.match(r"\s*(.*?)\s*\(\s*([가-힣]+)\s*([0-9][0-9:\-,~ ]*)\)\s*([0-9]{4})\.\s*([0-9]{1,2})\.?\s*([0-9]{1,2})?", t)
@@ -92,11 +110,11 @@ def main():
     arts = [a for a in d.get("주보", {}).get("articles", []) if a.get("files") and a["files"][0].get("url")]
     warnings = []
     if arts:
-        newest = next_sunday(posted(arts[0]))
+        newest = max(bulletin_day(a) for a in arts[:3])
         os.makedirs(BDIR, exist_ok=True)
         B, keep = [], set()
         for a in arts:
-            sun = next_sunday(posted(a))
+            sun = bulletin_day(a)
             if (newest - sun).days > DAYS:
                 break
             f = a["files"][0]

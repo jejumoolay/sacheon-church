@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """카페에 올라온 한글(hwp) 주보를 1단 6쪽 PDF(가로 150mm x 세로 300mm)로 만듭니다.
+성탄절처럼 주일 낮 예배 틀이 없는 2쪽 2단 낱장 주보는 표지 + 예배마다 한 쪽 + 교회 소식 쪽으로 만듭니다.
 
   python3 tools/jubo/build.py bulletins/2026-12-13.hwp            # → bulletins/2026-12-13.pdf
   python3 tools/jubo/build.py 주보.hwp 결과.pdf --html 확인.html  # HTML도 함께 저장
@@ -286,9 +287,10 @@ def news_html(news):
     return "".join(out)
 
 
-def page(n, title, body, d, cls=""):
-    return f'''<section class="pg {cls}"><header class="ph"><span class="pt">{e(title)}</span><span class="pd">사천교회 주보 · {e(d["date"])}</span></header>
-<div class="body">{body}</div><footer class="pf">{n} / 6</footer></section>'''
+def page(n, title, body, d, cls="", total=6, label="사천교회 주보", fs=None):
+    fsa = f' data-fs="{fs}"' if fs else ""
+    return f'''<section class="pg {cls}"><header class="ph"><span class="pt">{e(title)}</span><span class="pd">{e(label)} · {e(d["date"])}</span></header>
+<div class="body"{fsa}>{body}</div><footer class="pf">{n} / {total}</footer></section>'''
 
 
 def render(d):
@@ -339,6 +341,172 @@ def render(d):
 <style>{css}</style></head><body>{"".join(pages)}</body></html>'''
 
 
+# ---------- 특별 주보 (성탄절처럼 2쪽 2단으로 된 낱장 주보) ----------
+STAFF_LABELS = ["담임목사", "위임목사", "원로목사", "은퇴목사", "협동목사", "부목사", "전도사", "원로장로", "은퇴장로",
+                "협동장로", "시무장로", "찬양대지휘", "피아노반주", "오르간반주"]
+
+
+def is_special(blocks):
+    """주일 낮 예배 틀이 없고, 제목 상자(G…) 아래 예배 순서 표가 있으면 특별 주보로 본다."""
+    keys = [norm(b["text"]) for b in blocks if b["t"] == "p"]
+    if any("주일낮예배" in k for k in keys):
+        return False
+    return any(b["t"] == "p" and b["box"].startswith("G") and "예배" in norm(b["text"]) for b in blocks)
+
+
+def nice_time(x):
+    x = clean(x)
+    x = re.sub(r"(\d)\s*\.\s*(\d{2})\b", r"\1시 \2분", x)   # 5. 30 → 5시 30분
+    x = re.sub(r"(\d)\s+시", r"\1시", x)                     # 11 시 → 11시
+    return x
+
+
+def parse_special(blocks):
+    d = {"services": [], "quotes": [], "news": [], "staff": [], "title": ""}
+    txt = [PUA.sub("", b["text"]) if b["t"] == "p" else "" for b in blocks]
+    for t in txt:
+        m = re.search(r"제\s*(\d+)\s*주년.*?(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})", t)
+        if m and "date" not in d:
+            d["anniv"], d["date"] = m.group(1), f"{m.group(2)}.{int(m.group(3))}.{int(m.group(4))}"
+        m = re.search(r"창립\s*[:：]\s*([\d.\s]+\d)", t)
+        if m and "founded" not in d:
+            d["founded"] = re.sub(r"\s+", "", m.group(1)) + "."
+        m = re.match(r"^\s*축\s*\)\s*(.+)$", t)
+        if m:
+            d["title"] = "축 " + re.sub(r"\s+", "", m.group(1))
+    if "date" not in d:
+        raise JuboError("특별 주보에서 '제 N 주년 … 날짜' 줄을 읽지 못했습니다")
+    i, n = 0, len(blocks)
+    while i < n:
+        b = blocks[i]
+        if b["t"] == "p" and b["box"].startswith("G"):
+            title = clean(b["text"])
+            key = norm(title)
+            if "섬기는" in key:
+                j, t = next_tbl(blocks, i)
+                lines = [PUA.sub("", x) for c in t["cells"] for x in c["lines"] if not re.search(r"[A-Za-z]{3,}", x)]
+                staff_txt = " ".join(lines)
+                pat = "|".join(r"\s*".join(lab) for lab in STAFF_LABELS)
+                parts = re.split(rf"({pat})\s*[:：]", staff_txt)
+                for k in range(1, len(parts) - 1, 2):
+                    who = " ".join(parts[k + 1].split())
+                    if norm(parts[k]) in ("담임목사", "위임목사"):
+                        who = who.replace(" ", "") if all(len(w) == 1 for w in who.split()) else who
+                    d["staff"].append((norm(parts[k]), who))
+                i = j + 1
+                continue
+            if "소식" in key:
+                i += 1
+                while i < n and blocks[i]["t"] == "p" and not blocks[i]["box"]:
+                    tx = PUA.sub("", blocks[i]["text"]).strip()
+                    if re.search(r"제\s*\d+\s*주년|창립\s*[:：]|^\s*축\s*\)", tx):
+                        break
+                    if re.match(r"^[◈◆◎■□▪•·※-]", tx) or not d["news"]:
+                        d["news"].append(re.sub(r"^[◈◆◎■□▪•·※-]\s*", "", tx))
+                    else:
+                        d["news"][-1] += " " + tx
+                    i += 1
+                continue
+            if "예배" in key:
+                j, t = next_tbl(blocks, i)
+                times, leader, items, notes = order(t)
+                svc = {"title": title.replace(" ", ""), "times": [nice_time(x) for x in times], "leader": leader,
+                       "items": items, "notes": notes}
+                k = j + 1
+                while k < n and blocks[k]["t"] == "p" and not blocks[k]["box"]:
+                    tx = clean(blocks[k]["text"])
+                    if tx.startswith("*") and tx.endswith("*") and len(tx) > 2:   # * 목자의 외침 * 같은 글
+                        head, body = tx.strip("* ").strip(), []
+                        k += 1
+                        while k < n and blocks[k]["t"] == "p" and not blocks[k]["box"]:
+                            body.append(clean(blocks[k]["text"]))
+                            k += 1
+                        d["quotes"].append((head, body))
+                        continue
+                    if tx.startswith("*"):
+                        svc["notes"].append(tx.lstrip("*").strip())
+                    k += 1
+                d["services"].append(svc)
+                i = k
+                continue
+        i += 1
+    if not d["services"]:
+        raise JuboError("특별 주보에서 예배 순서를 찾지 못했습니다")
+    return d
+
+
+def spaced(t):
+    """'성탄축하예배' → '성탄 축하 예배' (흔한 낱말만)."""
+    for w in ("축하", "새벽", "감사", "찬양", "송구영신", "기념"):
+        t = t.replace(w, f" {w} ")
+    t = re.sub(r"예배$", " 예배", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def render_special(d):
+    css = open(os.path.join(HERE, "jubo.css"), encoding="utf-8").read()
+    y, mo, dd = d["date"].split(".")
+    import datetime
+    wd = "월화수목금토일"[datetime.date(int(y), int(mo), int(dd)).weekday()]
+    label = "사천교회 " + (d["title"].replace("축 ", "") + " 주보" if d["title"] else "주보")
+    svc_rows = "".join(
+        f'<div class="xsv"><span class="pill p1">{e(spaced(s["title"]))}</span><span>{e(" · ".join(s["times"]))}</span></div>'
+        for s in d["services"])
+    quote = ""
+    if d["quotes"]:
+        h, body = d["quotes"][0]
+        quote = f'<div class="xq"><div class="xqh">{e(h)}</div><p>{"<br>".join(e(x) for x in body)}</p></div>'
+    cover = f'''<section class="pg cover xmas">
+<div class="photo"><img src="cover.jpg" alt=""><div class="xshade"></div>
+<div class="founded">교회창립 : {e(d.get("founded", ""))}</div>
+<div class="issue"><span>제 {e(d.get("anniv", ""))} 주년</span><span>{e(y)}. {e(mo)}. {e(dd)} ({wd})</span></div>
+<div class="xtitle">{e(d["title"] or spaced(d["services"][0]["title"]))}</div>
+{quote}</div>
+<div class="band"><img class="emb" src="emblem.png" alt=""><div class="den">대한예수교<span class="jang"><span>장</span><span>로</span><span>회</span></span></div><div class="nm">사천교회</div>
+<div class="pastor">위임목사 <b>정연태</b></div></div>
+<div class="xsvs">{svc_rows}</div></section>'''
+    total = 1 + len(d["services"]) + 1
+    pages = [cover]
+    for k, s in enumerate(d["services"]):
+        body = order_html((s["times"], s["leader"], s["items"], s["notes"]))
+        if k == len(d["services"]) - 1 and len(d["quotes"]) > 1:
+            h, b = d["quotes"][1]
+            body += f'<div class="xq in"><div class="xqh">{e(h)}</div><p>{"<br>".join(e(x) for x in b)}</p></div>'
+        elif k == len(d["services"]) - 1 and d["quotes"]:
+            h, b = d["quotes"][0]
+            body += f'<div class="xq in"><div class="xqh">{e(h)}</div><p>{"<br>".join(e(x) for x in b)}</p></div>'
+        pages.append(page(k + 2, spaced(s["title"]), body, d, total=total, label=label, fs=13))
+    names = {"담임목사": "담임목사", "부목사": "부 목 사"}
+    staff = "".join(
+        f'<div class="ofr"><span class="pill {"p1" if lab.endswith("목사") else "p2" if lab.endswith("장로") else "p3"}">{e(names.get(lab, lab))}</span><p>{e(who)}</p></div>'
+        for lab, who in d["staff"])
+    last = (news_html(["◆" + x if False else x for x in d["news"]]).replace('<ul class="news">', '<ul class="news xnews">')
+            + ('<h2>교회를 섬기는 분들</h2><div class="offer xstaff">' + staff + "</div>" if staff else ""))
+    pages.append(page(total, "교회 소식", last, d, total=total, label=label, fs=12.5))
+    xcss = """
+.xmas .xshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,12,.55) 0%,rgba(20,8,12,.15) 38%,rgba(20,8,12,0) 55%,rgba(20,8,12,.55) 100%)}
+.xmas .issue{background:#9b1c2c}
+.xtitle{position:absolute;left:0;right:0;top:17mm;text-align:center;font-family:'Gowun Batang',serif;font-weight:700;font-size:44pt;letter-spacing:6px;color:#ffe9a8;text-shadow:0 0 8px rgba(0,0,0,.45),0 0 26px rgba(255,214,120,.55)}
+.xtitle:before,.xtitle:after{content:"✦";font-size:.38em;vertical-align:middle;margin:0 4mm;color:#ffd77a}
+.xq{position:absolute;left:12mm;right:12mm;bottom:9mm;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.xqh{display:inline-block;font-size:9.5pt;font-weight:700;letter-spacing:2px;color:#ffe9a8;border:.3mm solid rgba(255,233,168,.7);border-radius:3mm;padding:.6mm 3.2mm;margin-bottom:2.4mm}
+.xq p{margin:0;font-family:'Gowun Batang',serif;font-weight:700;font-size:14pt;line-height:1.6}
+.xq.in{position:static;margin:2.2em 0 0;padding:1.2em 1em 1.3em;border-radius:3mm;background:#6f3527;text-shadow:none}
+.xq.in p{font-size:1.05em}
+.xsvs{position:absolute;left:9.7mm;right:8mm;top:236.5mm;bottom:8mm;display:flex;flex-direction:column;justify-content:center;gap:5mm}
+.xsv{display:flex;align-items:center;gap:3mm;font-size:16pt;font-weight:700;color:#3b2219;white-space:nowrap}
+.xsv .pill{font-size:11pt;height:8mm;border-radius:4mm;min-width:38mm;letter-spacing:1px;background:#9b1c2c}
+.xnews li{padding:.55em 0 .55em 1.2em;line-height:1.6}
+.xnews li:before{background:#9b1c2c;top:1.2em}
+.xstaff .ofr{display:flex;gap:.8em;align-items:flex-start;margin-bottom:.7em}
+.xstaff .pill{min-width:6.6em;font-size:.82em}
+.xstaff p{margin:0;line-height:1.55}
+"""
+    return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>{e(label)} {e(d["date"])}</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>{css}{xcss}</style></head><body>{"".join(pages)}</body></html>'''
+
+
 def main():
     args = sys.argv[1:]
     hp = None
@@ -354,12 +522,16 @@ def main():
     src = args[0]
     pdf = args[1] if len(args) > 1 else os.path.splitext(src)[0] + ".pdf"
     try:
-        d = parse(extract(src))
+        blocks = extract(src)
+        if is_special(blocks):   # 성탄절 등 2쪽 2단 낱장 주보 → 표지 + 예배마다 한 쪽 + 소식
+            doc = render_special(parse_special(blocks))
+        else:
+            doc = render(parse(blocks))
     except JuboError as ex:
         print(f"주보 변환 실패({os.path.basename(src)}): {ex}", file=sys.stderr)
         sys.exit(2)
     tmp = os.path.join(HERE, f".tmp-{os.getpid()}.html")  # cover.jpg 등을 상대경로로 읽도록 같은 폴더에 둠
-    open(tmp, "w", encoding="utf-8").write(render(d))
+    open(tmp, "w", encoding="utf-8").write(doc)
     try:
         r = subprocess.run(["node", os.path.join(HERE, "render.js"), tmp, os.path.abspath(pdf)] + ([pages] if pages else []),
                            capture_output=True, text=True)
