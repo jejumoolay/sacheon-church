@@ -258,6 +258,22 @@ td.place{color:var(--mute);font-size:14px}
 .rail img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--stone)}
 .rail figcaption{font-size:15px;margin-top:10px}
 .rail figcaption span{display:block;font-size:13px;color:var(--mute)}
+/* 나눔마당 자유글 사진 앨범 */
+.bbsalbum{margin:0 0 30px}
+.subhead{font-size:20px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em}
+.subhead small{font-size:14px;font-weight:500;color:var(--mute)}
+.subhead[hidden],.bbsalbum[hidden]{display:none}
+.subcafe{margin-top:2px}
+.brail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
+.bcard{flex:0 0 min(44%,240px);display:block;text-decoration:none;background:var(--stone);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-snap-align:start;color:inherit}
+.bcard:hover{border-color:var(--brick)}
+.bcard .bwrap{position:relative;display:block}
+.bcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--stone)}
+.bcard .bn{position:absolute;top:8px;right:8px;background:rgba(20,8,5,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.bcard .bt{display:block;padding:10px 12px 12px;font-weight:700;font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard .bm{display:block;font-size:12.5px;color:var(--mute);font-weight:500;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.bcard:hover .bt{color:var(--brick)}
+@media(max-width:760px){.bcard{flex-basis:62%}.subhead{font-size:18px}}
 
 /* visit */
 .visit{background:var(--brick);color:#fff}
@@ -717,6 +733,11 @@ body.board-open .bgm{z-index:46}
       <div><h2>사천교회 앨범</h2><p class="lead">2026년 한 해, 함께 예배하고 배우고 나눈 순간들입니다.</p></div>
       <div class="arrows"><button type="button" id="prev" aria-label="이전 사진">←</button><button type="button" id="next" aria-label="다음 사진">→</button></div>
     </div>
+    <div class="bbsalbum" id="bbsAlbum" hidden>
+      <h3 class="subhead">성도들이 나눈 사진 <small>나눔마당 자유글</small></h3>
+      <div class="brail" id="bbsAlbumRail" aria-label="나눔마당 자유글 사진"></div>
+    </div>
+    <h3 class="subhead subcafe" id="cafeSub" hidden>교회 사진첩 <small>다음 카페 앨범</small></h3>
     <div class="rail" id="rail" tabindex="0" aria-label="사진 앨범"></div>
   </div>
 </section>
@@ -909,15 +930,38 @@ document.getElementById('dept').innerHTML=D.map(([a,b])=>`<li><span>${a}</span><
 const N=[['알림','성탄새벽예배 — 25일(금) 오전 5시 30분, 성탄축하예배 — 오전 11시'],['알림','다음 주일은 송년주일입니다'],['알림','2026년도 청지기 임명이 있습니다'],['모임','2026–2027년 예결산 공동의회 — 예배 후 (18세 이상 세례교인)'],['알림','성탄축하발표 — 오후 예배 시간'],['알림','기부금영수증(연말정산) 오늘까지 신청'],['알림','권사 은퇴식 — 다음 주일 낮 예배 (시무권사 문점례, 출석권사 이영주)'],['알림','2026년 수고하신 분들 종합시상 — 성탄축하예배(12월 25일)'],['알림','2027년도 달력 — 사무실에 있습니다'],['알림','목사 은퇴 및 임직 — 새경주교회, 오후 3시'],['알림','위임목사 동정 — 새경주교회 교인 권면']];
 document.getElementById('nlist').innerHTML=N.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
 
-/* 나눔마당 최신 글 5개 (Supabase 공개 읽기) */
+/* 나눔마당 (Supabase 공개 읽기) — 최신 글 5개 + 자유글 사진 앨범 */
+const SB_URL='https://zqjgragjzoluppuyshay.supabase.co';
+const SB_KEY='sb_publishable_fuOm-zgbsruyxZDbMTKLig_MFoPVqUg';
+const CAT_CLASS={'기도제목':'pray','소식':'news','자유글':'free'};
+const sbEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sbYmd=s=>{const d=new Date(s);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())};
+const PH_URL_RE=/^https:\/\/zqjgragjzoluppuyshay\.supabase\.co\/storage\/v1\/object\/public\/bbs-photos\/posts\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/;
+function loadBbsAlbum(){
+  const box=document.getElementById('bbsAlbum'), railEl=document.getElementById('bbsAlbumRail'), cafeSub=document.getElementById('cafeSub');
+  if(!box||!railEl) return;
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),6000):null;
+  fetch(SB_URL+'/rest/v1/posts?select=id,author,title,image_urls,created_at&category=eq.자유글&order=created_at.desc,id.desc&limit=24',{
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}, signal:ctrl?ctrl.signal:undefined
+  }).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(rows=>{
+    if(timer)clearTimeout(timer);
+    const items=[];
+    (Array.isArray(rows)?rows:[]).forEach(p=>{
+      const urls=Array.isArray(p.image_urls)?p.image_urls.filter(u=>typeof u==='string'&&PH_URL_RE.test(u)):[];
+      urls.forEach(u=>{ if(items.length<12) items.push({u,p,n:urls.length}); });
+    });
+    if(!items.length){ box.hidden=true; if(cafeSub) cafeSub.hidden=true; railEl.innerHTML=''; return; }
+    railEl.innerHTML=items.map(it=>'<a class="bcard" href="board.html#post/'+Number(it.p.id)+'" aria-label="'+sbEsc(it.p.title)+' 글 보기">'+
+      '<span class="bwrap"><img src="'+sbEsc(it.u)+'" alt="'+sbEsc(it.p.title)+' 사진" loading="lazy" decoding="async">'+(it.n>1?'<span class="bn">📷 '+it.n+'</span>':'')+'</span>'+
+      '<span class="bt">'+sbEsc(it.p.title)+'<span class="bm">'+sbEsc(it.p.author)+' · '+sbYmd(it.p.created_at)+'</span></span></a>').join('');
+    box.hidden=false; if(cafeSub) cafeSub.hidden=false;
+  }).catch(()=>{ if(timer)clearTimeout(timer); });
+}
 function loadHomeBbs(){
 const bbsList=document.getElementById('homeBbsList');
 if(bbsList){
-  const SB_URL='https://zqjgragjzoluppuyshay.supabase.co';
-  const SB_KEY='sb_publishable_fuOm-zgbsruyxZDbMTKLig_MFoPVqUg';
-  const CAT_CLASS={'기도제목':'pray','소식':'news','자유글':'free'};
-  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const ymd=s=>{const d=new Date(s);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())};
+  const esc=sbEsc, ymd=sbYmd;
   const fail=()=>{bbsList.innerHTML='<li class="nb-empty">최신 글을 지금 불러오지 못했습니다. <a href="board.html">나눔마당에서 보기 →</a></li>'};
   const ctrl=typeof AbortController==='function'?new AbortController():null;
   const timer=ctrl?setTimeout(()=>ctrl.abort(),6000):null;
@@ -942,6 +986,7 @@ if(bbsList){
 }
 }
 loadHomeBbs();
+loadBbsAlbum();
 
 const LIVE={'id': 'zLYllNM3fW0', 'date': '12월 20일'};
 const B=[['2026.12.25', 'bulletins/2026-12-25.pdf', 4], ['2026.12.20', 'bulletins/2026-12-20.pdf', 6], ['2026.12.13', 'bulletins/2026-12-13.pdf', 6], ['2026.12.6', 'bulletins/2026-12-06.pdf', 6], ['2026.11.29', 'bulletins/2026-11-29.pdf', 6], ['2026.11.22', 'bulletins/2026-11-22.pdf', 6], ['2026.11.15', 'bulletins/2026-11-15.pdf', 6], ['2026.11.8', 'bulletins/2026-11-08.pdf', 6], ['2026.11.1', 'bulletins/2026-11-01.pdf', 6], ['2026.10.25', 'bulletins/2026-10-25.pdf', 6]];
@@ -1300,6 +1345,7 @@ function closeBoard(){
   if(BVF){try{BVF.remove()}catch(e){}BVF=null;}
   if(bvPrevFocus&&bvPrevFocus.focus){try{bvPrevFocus.focus()}catch(e){}}
   loadHomeBbs();
+  loadBbsAlbum();
 }
 if(BVB)BVB.addEventListener('click',closeBoard);
 /* 게시판(iframe)이 화면을 바꿀 때마다 주소(#board… )를 바꾸고, 글이 바뀌면 홈의 최신 글 목록도 새로 불러옴 */
@@ -1312,6 +1358,7 @@ addEventListener('message',function(e){
     try{history.replaceState({layer:'board'},'',url);}catch(err){}
   }else if(d.type==='changed'){
     loadHomeBbs();
+    loadBbsAlbum();
   }
 });
 /* 홈 안의 board.html 링크는 페이지를 떠나지 않고 덮어 열기 */

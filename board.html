@@ -171,6 +171,27 @@ header nav a[aria-current=page]{background:rgba(255,255,255,.2);color:#fff;font-
 .wactions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .wactions .btn{flex:1 1 200px}
 
+/* 사진 첨부 (자유글) */
+.photos-field{gap:8px}
+.photos-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.photos-pick input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.photos-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 18px;border-radius:10px;border:1.5px dashed var(--brick);background:var(--bg);color:var(--ink);cursor:pointer}
+.photos-btn:hover{background:var(--stone)}
+.photos-btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.photos-count{font-weight:700;font-size:14px;color:var(--mute)}
+.photos-pre{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.photos-pre:empty{display:none}
+.photos-pre li{position:relative;border-radius:10px;overflow:hidden;background:var(--stone);aspect-ratio:1/1;border:1px solid var(--line)}
+.photos-pre img{width:100%;height:100%;object-fit:cover;display:block}
+.photos-pre .prem{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(20,8,5,.72);color:#fff;font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.photos-pre .prem:focus-visible{outline:3px solid var(--sky)}
+.dphotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dphotos a{display:block;border-radius:12px;overflow:hidden;background:var(--stone);border:1px solid var(--line)}
+.dphotos img{display:block;width:100%;height:auto;max-height:480px;object-fit:cover}
+.dphotos.single{grid-template-columns:minmax(0,1fr)}
+.dphotos.single img{max-height:640px;object-fit:contain}
+@media(max-width:640px){.dphotos{grid-template-columns:repeat(2,minmax(0,1fr))}.dphotos.single{grid-template-columns:minmax(0,1fr)}}
+
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(20,8,5,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
@@ -288,6 +309,16 @@ html.embed .board{padding-top:14px;padding-bottom:40px}
         <div class="f"><label for="fAuthor">이름</label><input type="text" id="fAuthor" maxlength="20" autocomplete="name" placeholder="예: 김집사"></div>
         <div class="f"><label for="fTitle">제목</label><input type="text" id="fTitle" maxlength="100" placeholder="제목을 적어 주세요"></div>
         <div class="f"><label for="fBody">내용</label><textarea id="fBody" rows="8" maxlength="5000" placeholder="나누고 싶은 내용을 편하게 적어 주세요."></textarea></div>
+        <div class="f photos-field" id="photoField" hidden>
+          <span class="flabel">사진 <span class="photos-count" id="photoCount">0 / 5</span></span>
+          <div class="photos-pick">
+            <button type="button" class="photos-btn" id="photoBtn">📷 사진 고르기</button>
+            <input type="file" id="fPhotos" accept="image/jpeg,image/png,image/webp" multiple>
+            <p class="hintline">자유글에만 사진을 붙일 수 있습니다. 최대 5장, 올릴 때 1200px 이하로 줄입니다.</p>
+          </div>
+          <ul class="photos-pre" id="photoPre" aria-live="polite"></ul>
+          <p class="hintline" id="photoHint" hidden></p>
+        </div>
         <div class="frow">
           <div class="f"><label for="fPw">비밀번호</label><input type="text" id="fPw" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="4자리 이상 숫자"><p class="hintline">이 글을 고치거나 지울 때 꼭 필요합니다. 잊지 않게 적어 두세요.</p></div>
           <div class="f"><label for="fSpam">사천교회가 있는 면 이름은?</label><input type="text" id="fSpam" maxlength="20" autocomplete="off" placeholder="예: 화남면"><p class="hintline">스팸 글을 막기 위한 질문입니다.</p></div>
@@ -406,7 +437,7 @@ function openList(){
   document.title='나눔마당 | 대한예수교장로회 사천교회';
   notifyParent('view',{view:'list'});
   renderTabs();
-  var q='select=id,category,author,title,created_at,comment_count&order=created_at.desc,id.desc&limit='+PAGE_SIZE+'&offset='+((state.page-1)*PAGE_SIZE)+(state.cat!=='전체'?'&category=eq.'+encodeURIComponent(state.cat):'');
+  var q='select=id,category,author,title,created_at,comment_count,image_urls&order=created_at.desc,id.desc&limit='+PAGE_SIZE+'&offset='+((state.page-1)*PAGE_SIZE)+(state.cat!=='전체'?'&category=eq.'+encodeURIComponent(state.cat):'');
   getJSON('posts?'+q,true).then(function(r){
     state.total=r.total||0;
     var pages=Math.max(1,Math.ceil(state.total/PAGE_SIZE));
@@ -421,9 +452,10 @@ function openList(){
 function renderList(){
   $('listLoading').hidden=true;
   $('plist').innerHTML=state.posts.map(function(p){
+    var ni=(p.image_urls&&p.image_urls.length)||0;
     return '<li class="pitem"><a class="plink" href="#post/'+p.id+'">'+
       '<div class="row1"><span class="chip '+(CAT_CLASS[p.category]||'free')+'">'+esc(p.category)+'</span><span class="ptitle">'+esc(p.title)+'</span></div>'+
-      '<div class="pmeta"><span>'+esc(p.author)+'</span><span>·</span><span>'+fmtDate(p.created_at)+'</span><span>·</span><span class="cc">댓글 '+p.comment_count+'</span></div>'+
+      '<div class="pmeta"><span>'+esc(p.author)+'</span><span>·</span><span>'+fmtDate(p.created_at)+'</span><span>·</span><span class="cc">댓글 '+p.comment_count+'</span>'+(ni>0?'<span>·</span><span class="cc">📷 사진 '+ni+'</span>':'')+'</div>'+
       '</a></li>';
   }).join('');
   $('empty').hidden=state.posts.length!==0;
@@ -451,7 +483,7 @@ function openPost(id){
   $('postBox').innerHTML='<p class="loader">불러오는 중…</p>';
   $('commentsBox').hidden=true;
   window.scrollTo(0,0);
-  getJSON('posts?select=id,category,author,title,body,created_at,updated_at,comment_count&id=eq.'+id).then(function(r){
+  getJSON('posts?select=id,category,author,title,body,image_urls,created_at,updated_at,comment_count&id=eq.'+id).then(function(r){
     if(!r.data.length){
       $('postBox').innerHTML='<div class="empty"><h3>글을 찾을 수 없습니다</h3><p>이미 지워진 글이거나 주소가 바르지 않습니다.</p><button type="button" class="btn" id="nfBack">목록으로 가기</button></div>';
       $('nfBack').onclick=goList;
@@ -465,6 +497,7 @@ function openPost(id){
       '<h2>'+esc(p.title)+'</h2>'+
       '<p class="dmeta"><b>'+esc(p.author)+'</b> · '+fmtDate(p.created_at)+edited+'</p>'+
       '<div class="dbody">'+esc(p.body)+'</div>'+
+      photosHtml(p.image_urls)+
       '<div class="dactions"><button type="button" class="sbtn" id="btnBack">← 목록</button><span class="grow"></span>'+
       '<button type="button" class="sbtn" id="btnEdit">수정</button><button type="button" class="sbtn danger" id="btnDel">삭제</button></div>'+
       '<p class="hint">고치거나 지우려면 쓸 때 정한 비밀번호를 적어 주세요. 관리자는 관리자 비밀번호를 넣으면 됩니다.</p>'+
@@ -487,9 +520,109 @@ function loadComments(postId){
   }).catch(function(e){ showErr($('cErr'),e); });
 }
 
+/* ---------- 사진 첨부 (자유글 전용 · Edge Function bbs-photo 가 스팸 답을 확인한 뒤에만 저장) ---------- */
+var PH_MAX=5,PH_W=1200,PH_BASE=SB_URL+'/functions/v1/bbs-photo';
+var PH_URL_RE=/^https:\/\/zqjgragjzoluppuyshay\.supabase\.co\/storage\/v1\/object\/public\/bbs-photos\/posts\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/;
+var photos=[],editOldPhotos=[];   // {type:'old',url} | {type:'new',file,url:objectURL}
+function photosHtml(urls){
+  if(!Array.isArray(urls))return '';
+  var safe=urls.filter(function(u){return typeof u==='string'&&PH_URL_RE.test(u)});
+  if(!safe.length)return '';
+  return '<div class="dphotos'+(safe.length===1?' single':'')+'">'+safe.map(function(u,i){
+    return '<a href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="사진 '+(i+1)+' 크게 보기"><img src="'+esc(u)+'" alt="첨부 사진 '+(i+1)+'" loading="lazy" decoding="async"></a>';
+  }).join('')+'</div>';
+}
+function photoHint(msg){
+  var h=$('photoHint'); if(!msg){h.hidden=true;h.textContent='';return;}
+  h.textContent=msg; h.hidden=false;
+}
+function renderPhotos(){
+  $('photoCount').textContent=photos.length+' / '+PH_MAX;
+  $('photoPre').innerHTML=photos.map(function(p,i){
+    return '<li><img src="'+esc(p.url)+'" alt="첨부 사진 미리보기 '+(i+1)+'"><button type="button" class="prem" data-rm="'+i+'" aria-label="사진 '+(i+1)+' 빼기">✕</button></li>';
+  }).join('');
+  $('photoBtn').disabled=photos.length>=PH_MAX;
+}
+function resetPhotos(list){
+  photos.forEach(function(p){ if(p.type==='new'){try{URL.revokeObjectURL(p.url)}catch(e){}} });
+  photos=list||[]; photoHint(''); renderPhotos();
+}
+$('photoBtn').onclick=function(){ $('fPhotos').click(); };
+$('fPhotos').addEventListener('change',function(){
+  var files=Array.prototype.slice.call(this.files||[]); this.value='';
+  var msg='';
+  files.forEach(function(f){
+    if(photos.length>=PH_MAX){msg='사진은 최대 '+PH_MAX+'장까지 붙일 수 있습니다.';return;}
+    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){msg='JPG·PNG·WebP 사진만 붙일 수 있습니다.';return;}
+    if(f.size>15*1024*1024){msg='사진 한 장은 15MB까지 고를 수 있습니다. (올릴 때 1200px로 줄입니다)';return;}
+    photos.push({type:'new',file:f,url:URL.createObjectURL(f)});
+  });
+  photoHint(msg); renderPhotos();
+});
+$('photoPre').addEventListener('click',function(e){
+  var b=e.target.closest('.prem'); if(!b)return;
+  var i=Number(b.dataset.rm); var p=photos.splice(i,1)[0];
+  if(p&&p.type==='new'){try{URL.revokeObjectURL(p.url)}catch(err){}}
+  photoHint(''); renderPhotos();
+});
+function resizePhoto(file){
+  return new Promise(function(resolve,reject){
+    var img=new Image(), u=URL.createObjectURL(file);
+    img.onload=function(){
+      URL.revokeObjectURL(u);
+      var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+      var sc=Math.min(1,PH_W/Math.max(w,h));
+      var cw=Math.max(1,Math.round(w*sc)), ch=Math.max(1,Math.round(h*sc));
+      var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+      var x=c.getContext('2d'); if(!x){reject(new Error('사진을 줄이지 못했습니다.'));return;}
+      x.fillStyle='#ffffff'; x.fillRect(0,0,cw,ch); x.drawImage(img,0,0,cw,ch);
+      c.toBlob(function(b){
+        if(b){resolve({blob:b,contentType:'image/webp'});return;}
+        c.toBlob(function(b2){ if(b2) resolve({blob:b2,contentType:'image/jpeg'}); else reject(new Error('사진을 줄이지 못했습니다.')); },'image/jpeg',0.85);
+      },'image/webp',0.82);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(u); reject(new Error('사진을 읽지 못했습니다. JPG·PNG·WebP 사진인지 확인해 주세요.')); };
+    img.src=u;
+  });
+}
+function blobToBase64(blob){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){ var s=String(r.result||''); resolve(s.slice(s.indexOf(',')+1)); };
+    r.onerror=function(){ reject(new Error('사진을 읽지 못했습니다.')); };
+    r.readAsDataURL(blob);
+  });
+}
+function uploadPhoto(blob,ct,spam){
+  return blobToBase64(blob).then(function(b64){
+    return fetch(PH_BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',spam:spam,contentType:ct,dataBase64:b64})});
+  }).then(function(r){ return r.json().catch(function(){return {}}).then(function(j){
+    if(!r.ok||!j.ok) throw new Error(j.error||'사진을 올리지 못했습니다. 잠시 뒤 다시 해 보세요.');
+    return j.url;
+  }); });
+}
+function collectPhotoUrls(category,spam,progress){
+  if(category!=='자유글') return Promise.resolve([]);
+  var out=photos.filter(function(p){return p.type==='old'}).map(function(p){return p.url});
+  var news=photos.filter(function(p){return p.type==='new'});
+  var chain=Promise.resolve();
+  news.forEach(function(p,i){
+    chain=chain.then(function(){
+      if(progress) progress(i+1,news.length);
+      return resizePhoto(p.file).then(function(r){ return uploadPhoto(r.blob,r.contentType,spam); }).then(function(u){ out.push(u); });
+    });
+  });
+  return chain.then(function(){ return out; });
+}
+function cleanupPhotos(urls){
+  if(!Array.isArray(urls)||!urls.length) return;
+  try{ fetch(PH_BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cleanup',urls:urls}),keepalive:true}).catch(function(){}); }catch(e){}
+}
+
 /* ---------- 글 쓰기 / 고치기 ---------- */
 function setCategory(cat){
   $('fCategory').value=cat;
+  $('photoField').hidden=(cat!=='자유글');
   Array.prototype.forEach.call($('catSeg').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
 }
 function openWrite(post){
@@ -505,6 +638,8 @@ function openWrite(post){
   $('fBody').value=post?post.body:'';
   $('fPw').value=(post&&window.__editPw)?window.__editPw:'';
   if(!post) window.__editPw=null;
+  editOldPhotos=(post&&Array.isArray(post.image_urls))?post.image_urls.slice():[];
+  resetPhotos(editOldPhotos.map(function(u){return {type:'old',url:u}}));
   $('fSpam').value='';
   $('wErr').hidden=true;
   window.scrollTo(0,0);
@@ -551,22 +686,26 @@ $('wForm').addEventListener('submit',function(e){
   if(!spam.trim()){showErr(err,'스팸 방지 질문의 답을 적어 주세요. (사천교회가 있는 면 이름)');$('fSpam').focus();return;}
   var btn=$('wSubmit'); btn.disabled=true; var old=btn.textContent; btn.textContent='올리는 중…';
   var category=$('fCategory').value;
-  var job;
-  if(state.editing){
-    job=rpc('update_post',{p_id:state.editing,p_password:pw,p_category:category,p_title:title,p_body:body,p_spam:spam}).then(function(){
-      window.__editPw=null;
-      var id=state.editing; state.editing=null;
-      toast('글이 수정되었습니다.'); notifyParent('changed');
-      if(curHash()==='#post/'+id){ openPost(id); } else { setHash('post/'+id); }
-    });
-  }else{
-    job=rpc('create_post',{p_category:category,p_author:author,p_title:title,p_body:body,p_password:pw,p_spam:spam}).then(function(id){
+  collectPhotoUrls(category,spam,function(i,n){ btn.textContent='사진 올리는 중… ('+i+'/'+n+')'; }).then(function(urls){
+    btn.textContent='올리는 중…';
+    if(state.editing){
+      return rpc('update_post',{p_id:state.editing,p_password:pw,p_category:category,p_title:title,p_body:body,p_spam:spam,p_image_urls:urls}).then(function(){
+        window.__editPw=null;
+        var id=state.editing; state.editing=null;
+        var removed=editOldPhotos.filter(function(u){return urls.indexOf(u)<0});
+        cleanupPhotos(removed); editOldPhotos=[];
+        toast('글이 수정되었습니다.'); notifyParent('changed');
+        if(curHash()==='#post/'+id){ openPost(id); } else { setHash('post/'+id); }
+      });
+    }
+    return rpc('create_post',{p_category:category,p_author:author,p_title:title,p_body:body,p_password:pw,p_spam:spam,p_image_urls:urls}).then(function(id){
       toast('글이 등록되었습니다.'); notifyParent('changed');
       state.editing=null;
+      resetPhotos([]);
       setHash('post/'+id);
     });
-  }
-  job.catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; btn.textContent=old; });
+  }).catch(function(ex){ showErr(err, ex&&ex.message?ex.message:ex); })
+   .then(function(){ btn.disabled=false; btn.textContent=old; });
 });
 $('wCancel').onclick=function(){
   state.editing=null; window.__editPw=null;
@@ -613,7 +752,7 @@ $('pwForm').addEventListener('submit',function(e){
   var job=(action==='del-post')?rpc('delete_post',{p_id:id,p_password:pw}):rpc('delete_comment',{p_comment_id:id,p_password:pw});
   job.then(function(){
     closePw();
-    if(action==='del-post'){ toast('글이 삭제되었습니다.'); notifyParent('changed'); goList(); }
+    if(action==='del-post'){ toast('글이 삭제되었습니다.'); notifyParent('changed'); cleanupPhotos(state.post&&state.post.image_urls); state.post=null; goList(); }
     else { toast('댓글이 삭제되었습니다.'); if(state.post) loadComments(state.post.id); }
   }).catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; });
 });
