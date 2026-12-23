@@ -127,6 +127,43 @@ td.place{color:var(--mute);font-size:14px}
 .nlist li b{color:var(--brick);font-weight:700;margin-right:6px}
 .more{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:700;color:var(--sky);text-decoration:none}
 .more:hover{text-decoration:underline}
+/* 나눔마당 최신 글 */
+.nb{margin-top:28px;background:var(--bg);border-radius:16px;padding:26px 28px}
+.nb h3{font-size:21px;margin:0 0 4px}
+.nb h3 small{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:13.5px;font-weight:700;color:var(--brick);margin-left:8px;letter-spacing:0;vertical-align:middle}
+.nb-sub{margin:0 0 14px;font-size:14.5px;color:var(--mute)}
+.nb-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--brick)}
+.nb-item{border-bottom:1px solid var(--line)}
+.nb-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:13px 4px;min-height:56px;text-decoration:none}
+.nb-link:hover{background:var(--stone)}
+.nb-link:hover .nb-title{color:var(--brick)}
+.nb-link:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+.nb-chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px;white-space:nowrap;line-height:1.4}
+.nb-chip.pray{background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)}
+.nb-chip.news{background:color-mix(in srgb,var(--sky) 14%,transparent);color:var(--sky)}
+.nb-chip.free{background:var(--stone);color:var(--mute);border:1px solid var(--line)}
+.nb-title{font-family:"Gowun Batang",serif;font-size:17.5px;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nb-meta{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.nb-cc{color:var(--brick);font-weight:700}
+.nb-empty{padding:22px 4px;margin:0;font-size:15.5px;color:var(--mute);line-height:1.7}
+.nb-empty a{color:var(--sky);font-weight:700;text-decoration:none}
+.nb-empty a:hover{text-decoration:underline}
+.nb-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:18px}
+.nb-write{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 24px;border-radius:10px;background:var(--brick);color:#fff;font-weight:700;font-size:16.5px;text-decoration:none}
+.nb-write:hover{filter:brightness(1.08)}
+.nb-write:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.nb-all{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--sky);text-decoration:none}
+.nb-all:hover{text-decoration:underline}
+.nb-all:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){
+  .nb{margin-top:20px;padding:20px 16px}
+  .nb-link{grid-template-columns:auto minmax(0,1fr);gap:3px 10px;padding:12px 2px}
+  .nb-meta{grid-column:2}
+  .nb-title{font-size:16.5px}
+  .nb-actions{gap:12px}
+  .nb-write{flex:1 1 100%}
+  .nb-all{margin:0 auto}
+}
 .side{display:flex;flex-direction:column;gap:20px}
 .live{background:var(--brick-d);color:#fff}
 .live .btn{margin-top:8px}
@@ -640,7 +677,18 @@ header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate
         </div>
       </div>
     </div>
-    <p style="margin-top:18px"><a class="more" href="board.html">나눔마당 — 기도제목과 소식을 나누는 곳 →</a></p>
+    <div class="nb" aria-labelledby="nbTitle">
+      <h3 id="nbTitle">나눔마당 <small>최신 글</small></h3>
+      <p class="nb-sub">기도제목과 소식을 나누는 곳입니다.</p>
+      <ul class="nb-list" id="homeBbsList" aria-live="polite">
+        <li class="nb-empty">불러오는 중…</li>
+      </ul>
+      <div class="nb-actions">
+        <a class="nb-write" href="board.html#write">✎ 글쓰기</a>
+        <a class="nb-all" href="board.html">전체 보기 →</a>
+      </div>
+      <noscript><p class="nb-empty">최신 글은 <a href="board.html">나눔마당</a>에서 보실 수 있습니다.</p></noscript>
+    </div>
   </div>
 </section>
 
@@ -833,6 +881,39 @@ document.getElementById('dept').innerHTML=D.map(([a,b])=>`<li><span>${a}</span><
 
 const N=[['알림','성탄새벽예배 — 25일(금) 오전 5시 30분, 성탄축하예배 — 오전 11시'],['알림','다음 주일은 송년주일입니다'],['알림','2026년도 청지기 임명이 있습니다'],['모임','2026–2027년 예결산 공동의회 — 예배 후 (18세 이상 세례교인)'],['알림','성탄축하발표 — 오후 예배 시간'],['알림','기부금영수증(연말정산) 오늘까지 신청'],['알림','권사 은퇴식 — 다음 주일 낮 예배 (시무권사 문점례, 출석권사 이영주)'],['알림','2026년 수고하신 분들 종합시상 — 성탄축하예배(12월 25일)'],['알림','2027년도 달력 — 사무실에 있습니다'],['알림','목사 은퇴 및 임직 — 새경주교회, 오후 3시'],['알림','위임목사 동정 — 새경주교회 교인 권면']];
 document.getElementById('nlist').innerHTML=N.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
+
+/* 나눔마당 최신 글 5개 (Supabase 공개 읽기) */
+{
+const bbsList=document.getElementById('homeBbsList');
+if(bbsList){
+  const SB_URL='https://zqjgragjzoluppuyshay.supabase.co';
+  const SB_KEY='sb_publishable_fuOm-zgbsruyxZDbMTKLig_MFoPVqUg';
+  const CAT_CLASS={'기도제목':'pray','소식':'news','자유글':'free'};
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ymd=s=>{const d=new Date(s);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())};
+  const fail=()=>{bbsList.innerHTML='<li class="nb-empty">최신 글을 지금 불러오지 못했습니다. <a href="board.html">나눔마당에서 보기 →</a></li>'};
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),6000):null;
+  fetch(SB_URL+'/rest/v1/posts?select=id,category,author,title,comment_count,created_at&order=created_at.desc&limit=5',{
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},
+    signal:ctrl?ctrl.signal:undefined
+  }).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(rows=>{
+    if(timer)clearTimeout(timer);
+    if(!Array.isArray(rows)||!rows.length){
+      bbsList.innerHTML='<li class="nb-empty">아직 올라온 글이 없습니다. 첫 안부를 남겨 보세요.</li>';
+      return;
+    }
+    bbsList.innerHTML=rows.map(p=>{
+      const cc=Number(p.comment_count)||0;
+      return '<li class="nb-item"><a class="nb-link" href="board.html#post/'+Number(p.id)+'">'+
+        '<span class="nb-chip '+(CAT_CLASS[p.category]||'free')+'">'+esc(p.category)+'</span>'+
+        '<span class="nb-title" title="'+esc(p.title)+'">'+esc(p.title)+'</span>'+
+        '<span class="nb-meta"><time datetime="'+esc(p.created_at)+'">'+ymd(p.created_at)+'</time>'+(cc>0?'<span class="nb-cc">댓글 '+cc+'</span>':'')+'</span>'+
+        '</a></li>';
+    }).join('');
+  }).catch(()=>{if(timer)clearTimeout(timer);fail()});
+}
+}
 
 const LIVE={'id': 'zLYllNM3fW0', 'date': '12월 20일'};
 const B=[['2026.12.25', 'bulletins/2026-12-25.pdf', 4], ['2026.12.20', 'bulletins/2026-12-20.pdf', 6], ['2026.12.13', 'bulletins/2026-12-13.pdf', 6], ['2026.12.6', 'bulletins/2026-12-06.pdf', 6], ['2026.11.29', 'bulletins/2026-11-29.pdf', 6], ['2026.11.22', 'bulletins/2026-11-22.pdf', 6], ['2026.11.15', 'bulletins/2026-11-15.pdf', 6], ['2026.11.8', 'bulletins/2026-11-08.pdf', 6], ['2026.11.1', 'bulletins/2026-11-01.pdf', 6], ['2026.10.25', 'bulletins/2026-10-25.pdf', 6]];
