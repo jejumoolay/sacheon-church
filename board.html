@@ -43,10 +43,10 @@ header{position:sticky;top:0;z-index:20;background:var(--brick-d);color:#fff}
 header .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Gowun Batang",serif;font-size:22px;font-weight:700;flex:none;color:#fff}
 .logo img{display:block;height:44px;width:auto}
-nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none;align-items:center}
-nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;color:#f4ddd6;white-space:nowrap}
-nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
-nav a[aria-current=page]{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+header nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none;align-items:center}
+header nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;color:#f4ddd6;white-space:nowrap}
+header nav a:hover,header nav a:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
+header nav a[aria-current=page]{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
 .menu-btn{display:none}
 @media(max-width:760px){
   html{scroll-padding-top:64px}
@@ -59,10 +59,10 @@ nav a[aria-current=page]{background:rgba(255,255,255,.2);color:#fff;font-weight:
   .menu-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   .menu-open .menu-btn span:nth-child(2){opacity:0}
   .menu-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-  nav{display:none;position:absolute;left:0;right:0;top:56px;margin:0;width:auto;flex-direction:column;align-items:stretch;gap:0;background:var(--brick-d);padding:6px max(16px,env(safe-area-inset-left)) 14px;box-shadow:0 12px 24px rgba(0,0,0,.25);max-height:calc(100vh - 56px);overflow-y:auto}
-  .menu-open nav{display:flex}
-  nav a{font-size:17px;padding:13px 8px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
-  nav a:last-child{border-bottom:0}
+  header nav{display:none;position:absolute;left:0;right:0;top:56px;margin:0;width:auto;flex-direction:column;align-items:stretch;gap:0;background:var(--brick-d);padding:6px max(16px,env(safe-area-inset-left)) 14px;box-shadow:0 12px 24px rgba(0,0,0,.25);max-height:calc(100vh - 56px);overflow-y:auto}
+  .menu-open header nav{display:flex}
+  header nav a{font-size:17px;padding:13px 8px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
+  header nav a:last-child{border-bottom:0}
 }
 
 /* board head */
