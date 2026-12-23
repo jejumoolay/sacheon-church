@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5e1f13">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<title>나눔마당 | 대한예수교장로회 사천교회</title>
+<meta name="description" content="사천교회 나눔마당 — 기도제목·교회 소식·자유글을 회원가입 없이 함께 나누는 교회 게시판입니다.">
+<link rel="canonical" href="https://4000.podo.ne.kr/board.html">
+<meta property="og:title" content="나눔마당 | 대한예수교장로회 사천교회">
+<meta property="og:description" content="기도제목과 소식, 자유로운 이야기를 함께 나누는 사천교회 게시판입니다.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="대한예수교장로회 사천교회">
+<meta property="og:url" content="https://4000.podo.ne.kr/board.html">
+<meta property="og:image" content="https://4000.podo.ne.kr/img/church.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1714,#f3ece7);--mute:light-dark(#6b605a,#b5a89f);
+--brick:light-dark(#8e3220,#b8513b);--brick-d:#5e1f13;--stone:light-dark(#f3eee9,#221a17);--line:light-dark(#e4dbd3,#3a2e29);
+--sky:light-dark(#1f6fb5,#7db8ec);--danger:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f6f43,#7ed3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;line-height:1.2;margin:0}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* header (index.html 과 같은 모습) */
+header{position:sticky;top:0;z-index:20;background:var(--brick-d);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Gowun Batang",serif;font-size:22px;font-weight:700;flex:none;color:#fff}
+.logo img{display:block;height:44px;width:auto}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none;align-items:center}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;color:#f4ddd6;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
+nav a[aria-current=page]{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+.menu-btn{display:none}
+@media(max-width:760px){
+  html{scroll-padding-top:64px}
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  header .wrap{height:56px;flex-wrap:nowrap;padding-top:0;gap:12px}
+  .logo img{height:38px}
+  .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;margin-left:auto;width:44px;height:44px;padding:0 11px;border:0;border-radius:8px;background:transparent;cursor:pointer}
+  .menu-btn span{display:block;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+  .menu-btn:focus-visible{outline:2px solid #fff}
+  .menu-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-open .menu-btn span:nth-child(2){opacity:0}
+  .menu-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  nav{display:none;position:absolute;left:0;right:0;top:56px;margin:0;width:auto;flex-direction:column;align-items:stretch;gap:0;background:var(--brick-d);padding:6px max(16px,env(safe-area-inset-left)) 14px;box-shadow:0 12px 24px rgba(0,0,0,.25);max-height:calc(100vh - 56px);overflow-y:auto}
+  .menu-open nav{display:flex}
+  nav a{font-size:17px;padding:13px 8px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
+  nav a:last-child{border-bottom:0}
+}
+
+/* board head */
+.bhead{background:var(--brick-d);color:#fff;padding:34px 0 30px}
+.bhead .kicker{font-size:14px;font-weight:700;letter-spacing:.12em;color:#f0c9a3;margin:0 0 6px}
+.bhead h1{font-size:clamp(32px,5.4vw,44px)}
+.bhead .blead{max-width:660px;margin:10px 0 0;color:#f6e4de;font-size:16px;line-height:1.7}
+
+/* board body */
+.board{padding:28px 0 64px}
+.board .wrap{max-width:920px}
+.tobar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab:hover{border-color:var(--brick)}
+.tab.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.tab:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:17px;min-height:52px;padding:0 24px;border-radius:12px;border:0;background:var(--brick);color:#fff;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.gray{background:var(--stone);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--danger);color:#fff}
+.sbtn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.sbtn:hover{border-color:var(--brick)}
+.sbtn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
+.sbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.grow{flex:1}
+
+.topnote{margin:0 0 18px;font-size:14px;color:var(--mute)}
+
+.plist{list-style:none;margin:0;padding:0;border-top:2px solid var(--brick)}
+.pitem{border-bottom:1px solid var(--line)}
+.plink{display:block;text-decoration:none;padding:16px 8px;min-height:64px}
+.plink:hover{background:var(--stone)}
+.plink:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+.row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap;line-height:1.3}
+.chip.pray{background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)}
+.chip.news{background:color-mix(in srgb,var(--sky) 14%,transparent);color:var(--sky)}
+.chip.free{background:var(--stone);color:var(--mute);border:1px solid var(--line)}
+.ptitle{font-family:"Gowun Batang",serif;font-size:20px;font-weight:700;line-height:1.35;color:var(--ink)}
+.plink:hover .ptitle{color:var(--brick)}
+.pmeta{font-size:14px;color:var(--mute);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pmeta .cc{color:var(--brick);font-weight:700}
+.loader{color:var(--mute);padding:26px 4px;font-size:15.5px}
+.listmsg{margin-top:16px}
+.empty{text-align:center;padding:44px 20px;border:1.5px dashed var(--line);border-radius:16px;background:var(--stone);margin-top:14px}
+.empty h3{font-size:22px;margin-bottom:8px}
+.empty p{color:var(--mute);margin-bottom:18px}
+.empty .btn{margin-top:4px}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:24px;flex-wrap:wrap}
+.pager button{min-width:46px;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.pager button[aria-current=page]{background:var(--brick);border-color:var(--brick);color:#fff}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+.help{margin-top:36px;padding:18px 20px;border-radius:14px;background:var(--stone);font-size:14.5px;color:var(--mute);line-height:1.8}
+.help b{color:var(--ink)}
+.help ul{margin:6px 0 0;padding-left:20px}
+
+/* post detail */
+.pdetail{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:24px 24px 20px}
+.pdetail h2{font-size:clamp(23px,4.2vw,30px);margin:10px 0 6px;line-height:1.3;overflow-wrap:anywhere}
+.dmeta{font-size:15px;color:var(--mute);margin:0 0 8px}
+.dmeta b{color:var(--ink)}
+.dmeta .edited{color:var(--mute)}
+.dbody{font-size:17.5px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:64px}
+.dactions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.hint{font-size:13.5px;color:var(--mute);margin:10px 0 0;line-height:1.65}
+.comments{margin-top:28px}
+.comments h3{font-size:21px;margin-bottom:6px}
+.comments h3 span{color:var(--brick)}
+.clist{list-style:none;margin:0;padding:0}
+.citem{border-top:1px solid var(--line);padding:13px 2px}
+.citem:last-child{border-bottom:1px solid var(--line)}
+.chead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.chead b{font-size:15.5px}
+.cmeta{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
+.cdel{background:none;border:0;color:var(--mute);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.cdel:hover{color:var(--danger)}
+.cbody{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0}
+.cempty{color:var(--mute);font-size:15px;padding:14px 2px;border-top:1px solid var(--line);margin:0}
+.cempty[hidden]{display:none}
+
+/* forms */
+.panel{background:var(--stone);border-radius:16px;padding:20px;display:grid;gap:14px;margin-top:20px}
+.panel h4{margin:0;font-size:18px;font-family:"Gowun Batang",serif}
+.f{display:grid;gap:6px}
+.f>label,.flabel{font-weight:700;font-size:15.5px}
+.f input,.f textarea{font:inherit;font-size:17px;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.f textarea{line-height:1.7;resize:vertical}
+.f input:focus,.f textarea:focus{outline:3px solid color-mix(in srgb,var(--sky) 55%,transparent);outline-offset:1px;border-color:var(--sky)}
+.f input[readonly]{background:var(--stone);color:var(--mute)}
+.hintline{font-size:13.5px;color:var(--mute);margin:0}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.frow{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.err{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;margin:0;line-height:1.55}
+.err[hidden]{display:none}
+.wactions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.wactions .btn{flex:1 1 200px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,8,5,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(440px,100%);padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:grid;gap:12px}
+.mbox h3{font-size:20px}
+.mbox p{margin:0;font-size:15px;color:var(--mute);line-height:1.65}
+.mbtns{display:flex;gap:10px;margin-top:4px}
+.mbtns .btn{flex:1;min-height:50px;padding:0 12px}
+@media(max-width:640px){
+  .modal{align-items:flex-end;padding:0}
+  .mbox{width:100%;border-radius:18px 18px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .tobar{gap:10px}
+  .tobar .btn{flex:1 1 100%}
+  .pdetail{padding:20px 16px 16px}
+  .panel{padding:16px 14px}
+}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#2a120c;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1}
+
+footer{background:#2a120c;color:#d9bfb6;padding:28px 0;font-size:14px;margin-top:20px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:#f0d9d1}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="대한예수교장로회 사천교회 처음으로"><img src="img/logo.png" alt="대한예수교장로회 사천교회" width="500" height="99"></a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav aria-label="주 메뉴" id="mainNav">
+      <a href="index.html#worship">예배안내</a><a href="index.html#news">교회소식</a><a href="board.html" aria-current="page">나눔마당</a><a href="index.html#sermons">말씀</a><a href="index.html#about">교회소개</a><a href="index.html#staff">섬기는 분들</a><a href="index.html#history">연혁</a><a href="index.html#album">앨범</a><a href="index.html#visit">오시는 길</a>
+    </nav>
+  </div>
+</header>
+
+<div class="bhead">
+  <div class="wrap">
+    <p class="kicker">사천교회 교제의 자리</p>
+    <h1>나눔마당</h1>
+    <p class="blead">기도제목과 교회 소식, 자유로운 이야기를 함께 나누는 곳입니다. 회원가입 없이 누구나 글과 댓글을 남길 수 있습니다.</p>
+  </div>
+</div>
+
+<main class="board">
+  <div class="wrap">
+
+    <!-- 목록 -->
+    <section id="view-list" class="view" aria-label="글 목록">
+      <div class="tobar">
+        <div class="tabs" id="tabs" role="tablist" aria-label="글 분류"></div>
+        <button type="button" class="btn" id="btnWrite">✎ 글 쓰기</button>
+      </div>
+      <p class="topnote">글과 댓글은 올리면 곧바로 공개됩니다. 모두가 볼 수 있는 곳이니 주민번호·전화번호 같은 개인정보는 적지 말아 주세요.</p>
+      <p class="loader" id="listLoading">불러오는 중…</p>
+      <p class="err listmsg" id="listMsg" role="alert" hidden></p>
+      <ul class="plist" id="plist"></ul>
+      <div class="empty" id="empty" hidden>
+        <h3>아직 나뉜 글이 없습니다</h3>
+        <p>첫 번째 글을 남겨 주세요. 기도제목도 좋고, 교회 소식이나 따뜻한 이야기 모두 좋습니다.</p>
+        <button type="button" class="btn" id="emptyWrite">✎ 첫 글 쓰기</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="쪽 넘기기"></nav>
+      <div class="help">
+        <b>이용 안내</b>
+        <ul>
+          <li>글을 쓰거나 댓글을 달 때만 <b>이름 · 비밀번호(4자리 이상) · 스팸 방지 질문의 답</b>을 적습니다.</li>
+          <li>내가 쓴 글과 댓글은 작성할 때 정한 비밀번호로 고치거나 지울 수 있습니다.</li>
+          <li>비밀번호를 잊으셨다면 교회 관리자에게 알려 주세요. 관리자가 지울 수 있습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 글 보기 -->
+    <section id="view-post" class="view" aria-label="글 내용" hidden>
+      <p class="err" id="postMsg" role="alert" hidden></p>
+      <div id="postBox"></div>
+      <section class="comments" id="commentsBox" aria-label="댓글" hidden>
+        <h3>댓글 <span id="cCount">0</span></h3>
+        <ul class="clist" id="clist"></ul>
+        <p class="cempty" id="cempty">아직 댓글이 없습니다. 첫 덧글을 남겨 보세요.</p>
+        <form class="panel" id="cForm" novalidate>
+          <h4>댓글 쓰기</h4>
+          <div class="frow">
+            <div class="f"><label for="cAuthor">이름</label><input type="text" id="cAuthor" maxlength="20" autocomplete="name" placeholder="예: 김집사"></div>
+            <div class="f"><label for="cPw">비밀번호</label><input type="text" id="cPw" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="4자리 이상 숫자"></div>
+          </div>
+          <div class="f"><label for="cBody">내용</label><textarea id="cBody" rows="2" maxlength="1000" placeholder="따뜻한 덧글을 남겨 주세요."></textarea></div>
+          <div class="f"><label for="cSpam">사천교회가 있는 면 이름은?</label><input type="text" id="cSpam" maxlength="20" autocomplete="off" placeholder="예: 화남면"><p class="hintline">스팸 글을 막기 위한 질문입니다. 띄어쓰기는 하지 않아도 됩니다.</p></div>
+          <p class="err" id="cErr" role="alert" hidden></p>
+          <div class="wactions"><button type="submit" class="btn" id="cSubmit">댓글 등록</button></div>
+        </form>
+      </section>
+    </section>
+
+    <!-- 글 쓰기 / 고치기 -->
+    <section id="view-write" class="view" aria-label="글 쓰기" hidden>
+      <h2 id="wTitle" style="font-size:28px;margin-bottom:14px">글 쓰기</h2>
+      <form class="panel" id="wForm" novalidate>
+        <div class="f">
+          <span class="flabel" id="catLabel">분류</span>
+          <div class="seg" id="catSeg" role="group" aria-labelledby="catLabel">
+            <button type="button" data-cat="기도제목" aria-pressed="false">기도제목</button>
+            <button type="button" data-cat="소식" aria-pressed="false">소식</button>
+            <button type="button" data-cat="자유글" aria-pressed="false">자유글</button>
+          </div>
+          <input type="hidden" id="fCategory" value="기도제목">
+        </div>
+        <div class="f"><label for="fAuthor">이름</label><input type="text" id="fAuthor" maxlength="20" autocomplete="name" placeholder="예: 김집사"></div>
+        <div class="f"><label for="fTitle">제목</label><input type="text" id="fTitle" maxlength="100" placeholder="제목을 적어 주세요"></div>
+        <div class="f"><label for="fBody">내용</label><textarea id="fBody" rows="8" maxlength="5000" placeholder="나누고 싶은 내용을 편하게 적어 주세요."></textarea></div>
+        <div class="frow">
+          <div class="f"><label for="fPw">비밀번호</label><input type="text" id="fPw" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="4자리 이상 숫자"><p class="hintline">이 글을 고치거나 지울 때 꼭 필요합니다. 잊지 않게 적어 두세요.</p></div>
+          <div class="f"><label for="fSpam">사천교회가 있는 면 이름은?</label><input type="text" id="fSpam" maxlength="20" autocomplete="off" placeholder="예: 화남면"><p class="hintline">스팸 글을 막기 위한 질문입니다.</p></div>
+        </div>
+        <p class="err" id="wErr" role="alert" hidden></p>
+        <div class="wactions">
+          <button type="submit" class="btn" id="wSubmit">등록하기</button>
+          <button type="button" class="btn gray" id="wCancel">취소</button>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<div class="modal" id="pwModal" hidden>
+  <form class="mbox" id="pwForm" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <h3 id="pwTitle">비밀번호 확인</h3>
+    <p id="pwDesc">비밀번호를 적어 주세요.</p>
+    <div class="f"><label for="pwInput">비밀번호</label><input type="text" id="pwInput" maxlength="50" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></div>
+    <p class="err" id="pwErr" role="alert" hidden></p>
+    <div class="mbtns">
+      <button type="button" class="btn gray" id="pwCancel">취소</button>
+      <button type="submit" class="btn" id="pwOk">확인</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer><div class="wrap"><span>대한예수교장로회 사천교회 · 평안과 기쁨을 주는 교회</span><span>경북 영천시 화남면 천문로 1223 · 054-336-0501</span></div></footer>
+
+<script>
+(function(){
+'use strict';
+var SB_URL='https://zqjgragjzoluppuyshay.supabase.co';
+var SB_KEY='sb_publishable_fuOm-zgbsruyxZDbMTKLig_MFoPVqUg';
+var PAGE_SIZE=10;
+var CAT_CLASS={'기도제목':'pray','소식':'news','자유글':'free'};
+function $(id){return document.getElementById(id);}
+
+/* ---- 모바일 메뉴 (index.html 과 같은 동작) ---- */
+(function(){
+  var btn=$('menuBtn'),nav=$('mainNav');
+  var setM=function(o){document.body.classList.toggle('menu-open',o);btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기')};
+  btn.addEventListener('click',function(){setM(!document.body.classList.contains('menu-open'))});
+  nav.addEventListener('click',function(e){if(e.target.closest('a'))setM(false)});
+  addEventListener('keydown',function(e){if(e.key==='Escape')setM(false)});
+  document.addEventListener('click',function(e){if(!e.target.closest('header'))setM(false)});
+  matchMedia('(min-width:761px)').addEventListener('change',function(){setM(false)});
+})();
+
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var fmtDate=function(s){var d=new Date(s);if(isNaN(d))return '';var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};
+var headers=function(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};for(var k in (extra||{}))h[k]=extra[k];return h};
+
+function getJSON(path,count){
+  return fetch(SB_URL+'/rest/v1/'+path,{headers:headers(count?{Prefer:'count=exact'}:{})}).then(function(res){
+    if(!res.ok){
+      return res.text().then(function(t){var m='HTTP '+res.status;try{var j=JSON.parse(t);if(j&&j.message)m=j.message}catch(e){}throw new Error(m)});
+    }
+    var total=null;
+    if(count){var cr=res.headers.get('content-range')||'';var t=cr.split('/')[1];total=(t&&t!=='*')?Number(t):0;}
+    return res.json().then(function(data){return {data:data,total:total}});
+  });
+}
+function rpc(fn,args){
+  return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:headers({'Content-Type':'application/json'}),body:JSON.stringify(args)}).then(function(res){
+    if(!res.ok){
+      return res.text().then(function(t){var m='잠시 문제가 생겼습니다. 다시 한 번 눌러 주세요. ('+res.status+')';try{var j=JSON.parse(t);if(j&&j.message)m=j.message}catch(e){}throw new Error(m)});
+    }
+    return res.text().then(function(t){if(!t)return null;try{return JSON.parse(t)}catch(e){return t}});
+  });
+}
+function friendlyErr(e){
+  var m=(e&&e.message)||'';
+  if(/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(m)) return '인터넷 연결을 확인하신 뒤 다시 한 번 눌러 주세요.';
+  return m||'잠시 문제가 생겼습니다. 다시 한 번 눌러 주세요.';
+}
+
+var state={cat:'전체',page:1,total:0,posts:[],post:null,comments:[],editing:null};
+var toastTimer=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on')},2800)}
+function showView(id){['view-list','view-post','view-write'].forEach(function(v){$(v).hidden=(v!==id)})}
+function showErr(node,e){node.textContent=(typeof e==='string')?e:friendlyErr(e);node.hidden=false}
+
+/* ---------- 목록 ---------- */
+function renderTabs(){
+  $('tabs').innerHTML=['전체','기도제목','소식','자유글'].map(function(c){
+    return '<button type="button" class="tab'+(c===state.cat?' on':'')+'" data-cat="'+c+'" role="tab" aria-selected="'+(c===state.cat)+'">'+c+'</button>';
+  }).join('');
+}
+function openList(){
+  showView('view-list');
+  $('listMsg').hidden=true;
+  $('plist').innerHTML='';
+  $('empty').hidden=true;
+  $('pager').innerHTML='';
+  $('listLoading').hidden=false;
+  document.title='나눔마당 | 대한예수교장로회 사천교회';
+  renderTabs();
+  var q='select=id,category,author,title,created_at,comment_count&order=created_at.desc,id.desc&limit='+PAGE_SIZE+'&offset='+((state.page-1)*PAGE_SIZE)+(state.cat!=='전체'?'&category=eq.'+encodeURIComponent(state.cat):'');
+  getJSON('posts?'+q,true).then(function(r){
+    state.total=r.total||0;
+    var pages=Math.max(1,Math.ceil(state.total/PAGE_SIZE));
+    if(state.page>pages){state.page=pages;return openList();}
+    state.posts=r.data;
+    renderList();
+  }).catch(function(e){
+    $('listLoading').hidden=true;
+    showErr($('listMsg'),e);
+  });
+}
+function renderList(){
+  $('listLoading').hidden=true;
+  $('plist').innerHTML=state.posts.map(function(p){
+    return '<li class="pitem"><a class="plink" href="#post/'+p.id+'">'+
+      '<div class="row1"><span class="chip '+(CAT_CLASS[p.category]||'free')+'">'+esc(p.category)+'</span><span class="ptitle">'+esc(p.title)+'</span></div>'+
+      '<div class="pmeta"><span>'+esc(p.author)+'</span><span>·</span><span>'+fmtDate(p.created_at)+'</span><span>·</span><span class="cc">댓글 '+p.comment_count+'</span></div>'+
+      '</a></li>';
+  }).join('');
+  $('empty').hidden=state.posts.length!==0;
+  var pages=Math.max(1,Math.ceil(state.total/PAGE_SIZE));
+  var pg=$('pager');
+  if(pages<=1){pg.innerHTML='';return;}
+  var start=Math.max(1,state.page-2),end=Math.min(pages,start+4);start=Math.max(1,end-4);
+  var html='<button type="button" data-pg="'+(state.page-1)+'"'+(state.page<=1?' disabled':'')+' aria-label="이전 쪽">‹ 이전</button>';
+  for(var i=start;i<=end;i++)html+='<button type="button" data-pg="'+i+'"'+(i===state.page?' aria-current="page"':'')+'>'+i+'</button>';
+  html+='<button type="button" data-pg="'+(state.page+1)+'"'+(state.page>=pages?' disabled':'')+' aria-label="다음 쪽">다음 ›</button>';
+  pg.innerHTML=html;
+}
+function goList(){
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  openList();
+  window.scrollTo(0,0);
+}
+
+/* ---------- 글 보기 ---------- */
+function openPost(id){
+  showView('view-post');
+  $('postMsg').hidden=true;
+  $('postBox').innerHTML='<p class="loader">불러오는 중…</p>';
+  $('commentsBox').hidden=true;
+  window.scrollTo(0,0);
+  getJSON('posts?select=id,category,author,title,body,created_at,updated_at,comment_count&id=eq.'+id).then(function(r){
+    if(!r.data.length){
+      $('postBox').innerHTML='<div class="empty"><h3>글을 찾을 수 없습니다</h3><p>이미 지워진 글이거나 주소가 바르지 않습니다.</p><button type="button" class="btn" id="nfBack">목록으로 가기</button></div>';
+      $('nfBack').onclick=goList;
+      return;
+    }
+    var p=r.data[0]; state.post=p;
+    document.title=p.title+' · 나눔마당';
+    var edited=(p.updated_at&&p.created_at&&p.updated_at!==p.created_at)?' · <span class="edited">수정됨</span>':'';
+    $('postBox').innerHTML='<article class="pdetail">'+
+      '<span class="chip '+(CAT_CLASS[p.category]||'free')+'">'+esc(p.category)+'</span>'+
+      '<h2>'+esc(p.title)+'</h2>'+
+      '<p class="dmeta"><b>'+esc(p.author)+'</b> · '+fmtDate(p.created_at)+edited+'</p>'+
+      '<div class="dbody">'+esc(p.body)+'</div>'+
+      '<div class="dactions"><button type="button" class="sbtn" id="btnBack">← 목록</button><span class="grow"></span>'+
+      '<button type="button" class="sbtn" id="btnEdit">수정</button><button type="button" class="sbtn danger" id="btnDel">삭제</button></div>'+
+      '<p class="hint">고치거나 지우려면 쓸 때 정한 비밀번호를 적어 주세요. 관리자는 관리자 비밀번호를 넣으면 됩니다.</p>'+
+      '</article>';
+    $('btnBack').onclick=goList;
+    $('btnEdit').onclick=function(){openPw('edit',p.id)};
+    $('btnDel').onclick=function(){openPw('del-post',p.id)};
+    $('commentsBox').hidden=false;
+    return loadComments(id);
+  }).catch(function(e){ $('postBox').innerHTML=''; showErr($('postMsg'),e); });
+}
+function loadComments(postId){
+  return getJSON('comments?select=id,post_id,author,body,created_at&post_id=eq.'+postId+'&order=created_at.asc,id.asc').then(function(r){
+    state.comments=r.data;
+    $('cCount').textContent=r.data.length;
+    $('cempty').hidden=r.data.length>0;
+    $('clist').innerHTML=r.data.map(function(c){
+      return '<li class="citem"><div class="chead"><b>'+esc(c.author)+'</b><span class="cmeta"><time>'+fmtDate(c.created_at)+'</time><button type="button" class="cdel" data-del="'+c.id+'">댓글 삭제</button></span></div><p class="cbody">'+esc(c.body)+'</p></li>';
+    }).join('');
+  }).catch(function(e){ showErr($('cErr'),e); });
+}
+
+/* ---------- 글 쓰기 / 고치기 ---------- */
+function setCategory(cat){
+  $('fCategory').value=cat;
+  Array.prototype.forEach.call($('catSeg').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
+}
+function openWrite(post){
+  showView('view-write');
+  state.editing=post?post.id:null;
+  $('wTitle').textContent=post?'글 고치기':'글 쓰기';
+  $('wSubmit').textContent=post?'수정 저장하기':'등록하기';
+  setCategory(post?post.category:'기도제목');
+  $('fAuthor').value=post?post.author:'';
+  $('fAuthor').readOnly=!!post;
+  $('fTitle').value=post?post.title:'';
+  $('fBody').value=post?post.body:'';
+  $('fPw').value=(post&&window.__editPw)?window.__editPw:'';
+  if(!post) window.__editPw=null;
+  $('fSpam').value='';
+  $('wErr').hidden=true;
+  window.scrollTo(0,0);
+  if(!post) $('fAuthor').focus();
+}
+
+/* ---------- 비밀번호 확인 창 ---------- */
+var pwCtx=null;
+function openPw(action,id){
+  pwCtx={action:action,id:id};
+  $('pwTitle').textContent=action==='edit'?'수정하려면 비밀번호':(action==='del-post'?'글 삭제':'댓글 삭제');
+  $('pwDesc').textContent=action==='edit'?'글을 쓸 때 정한 비밀번호를 적어 주세요.':'지우려면 쓸 때 정한 비밀번호를 적어 주세요. 관리자는 관리자 비밀번호를 넣으면 됩니다.';
+  $('pwInput').value=''; $('pwErr').hidden=true;
+  $('pwModal').hidden=false;
+  setTimeout(function(){$('pwInput').focus()},60);
+}
+function closePw(){ $('pwModal').hidden=true; pwCtx=null; }
+
+/* ---------- 이벤트 ---------- */
+$('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab'); if(!b)return;
+  state.cat=b.dataset.cat; state.page=1; renderTabs(); openList();
+});
+$('pager').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-pg]'); if(!b||b.disabled)return;
+  state.page=Number(b.dataset.pg); openList(); window.scrollTo(0,0);
+});
+$('btnWrite').onclick=function(){ if(location.hash==='#write') openWrite(null); else location.hash='#write'; };
+$('emptyWrite').onclick=function(){ if(location.hash==='#write') openWrite(null); else location.hash='#write'; };
+
+$('catSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-cat]'); if(b) setCategory(b.dataset.cat);
+});
+
+$('wForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var err=$('wErr'); err.hidden=true;
+  var author=$('fAuthor').value.trim(), title=$('fTitle').value.trim(), body=$('fBody').value.trim();
+  var pw=$('fPw').value, spam=$('fSpam').value;
+  if(!author){showErr(err,'이름을 입력해 주세요.');$('fAuthor').focus();return;}
+  if(!title){showErr(err,'제목을 입력해 주세요.');$('fTitle').focus();return;}
+  if(!body){showErr(err,'내용을 입력해 주세요.');$('fBody').focus();return;}
+  if(pw.length<4){showErr(err,'비밀번호는 4자 이상으로 정해 주세요.');$('fPw').focus();return;}
+  if(!spam.trim()){showErr(err,'스팸 방지 질문의 답을 적어 주세요. (사천교회가 있는 면 이름)');$('fSpam').focus();return;}
+  var btn=$('wSubmit'); btn.disabled=true; var old=btn.textContent; btn.textContent='올리는 중…';
+  var category=$('fCategory').value;
+  var job;
+  if(state.editing){
+    job=rpc('update_post',{p_id:state.editing,p_password:pw,p_category:category,p_title:title,p_body:body,p_spam:spam}).then(function(){
+      window.__editPw=null;
+      var id=state.editing; state.editing=null;
+      toast('글이 수정되었습니다.');
+      if(location.hash==='#post/'+id){ openPost(id); } else { location.hash='#post/'+id; }
+    });
+  }else{
+    job=rpc('create_post',{p_category:category,p_author:author,p_title:title,p_body:body,p_password:pw,p_spam:spam}).then(function(id){
+      toast('글이 등록되었습니다.');
+      state.editing=null;
+      location.hash='#post/'+id;
+    });
+  }
+  job.catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; btn.textContent=old; });
+});
+$('wCancel').onclick=function(){
+  state.editing=null; window.__editPw=null;
+  if(/^#post\//.test(location.hash)) openPost(Number(location.hash.slice(6)));
+  else goList();
+};
+
+$('clist').addEventListener('click',function(e){
+  var b=e.target.closest('[data-del]'); if(!b)return;
+  openPw('del-comment',Number(b.dataset.del));
+});
+$('cForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var err=$('cErr'); err.hidden=true;
+  var author=$('cAuthor').value.trim(), body=$('cBody').value.trim(), pw=$('cPw').value, spam=$('cSpam').value;
+  if(!author){showErr(err,'이름을 입력해 주세요.');$('cAuthor').focus();return;}
+  if(!body){showErr(err,'댓글 내용을 입력해 주세요.');$('cBody').focus();return;}
+  if(pw.length<4){showErr(err,'비밀번호는 4자 이상으로 정해 주세요.');$('cPw').focus();return;}
+  if(!spam.trim()){showErr(err,'스팸 방지 질문의 답을 적어 주세요. (사천교회가 있는 면 이름)');$('cSpam').focus();return;}
+  var btn=$('cSubmit'); btn.disabled=true; var old=btn.textContent; btn.textContent='올리는 중…';
+  rpc('create_comment',{p_post_id:state.post.id,p_author:author,p_body:body,p_password:pw,p_spam:spam}).then(function(){
+    $('cBody').value=''; $('cPw').value=''; $('cSpam').value='';
+    toast('댓글이 등록되었습니다.');
+    return loadComments(state.post.id);
+  }).catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; btn.textContent=old; });
+});
+
+$('pwCancel').onclick=closePw;
+$('pwModal').addEventListener('click',function(e){ if(e.target===$('pwModal')) closePw(); });
+addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('pwModal').hidden) closePw(); });
+$('pwForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var err=$('pwErr'); err.hidden=true;
+  var pw=$('pwInput').value;
+  if(!pw){showErr(err,'비밀번호를 적어 주세요.');$('pwInput').focus();return;}
+  if(!pwCtx) return;
+  var action=pwCtx.action, id=pwCtx.id;
+  if(action==='edit'){
+    window.__editPw=pw; closePw();
+    openWrite(state.post);
+    return;
+  }
+  var btn=$('pwOk'); btn.disabled=true;
+  var job=(action==='del-post')?rpc('delete_post',{p_id:id,p_password:pw}):rpc('delete_comment',{p_comment_id:id,p_password:pw});
+  job.then(function(){
+    closePw();
+    if(action==='del-post'){ toast('글이 삭제되었습니다.'); goList(); }
+    else { toast('댓글이 삭제되었습니다.'); if(state.post) loadComments(state.post.id); }
+  }).catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; });
+});
+
+/* ---------- 주소(#)에 따라 화면 고르기 ---------- */
+function route(){
+  var h=location.hash.replace(/^#/,'');
+  var m=h.match(/^post\/(\d+)$/);
+  if(m) return openPost(Number(m[1]));
+  if(h==='write') return openWrite(null);
+  return openList();
+}
+addEventListener('hashchange',route);
+route();
+})();
+</script>
+</body>
+</html>
