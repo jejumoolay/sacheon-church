@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5e1f13">
+<script>if(/[?&]embed=1(?:&|$)/.test(location.search))document.documentElement.classList.add('embed');</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
@@ -194,6 +195,10 @@ footer{background:#2a120c;color:#d9bfb6;padding:28px 0;font-size:14px;margin-top
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 footer a{color:#f0d9d1}
 [hidden]{display:none !important}
+/* embed=1: 홈(index.html) 안에 넣어 열 때는 자체 머리글·제목 띠·바닥글을 숨긴다 (위쪽 ‘홈으로’ 막대는 홈이 그림) */
+html.embed header,html.embed .bhead,html.embed footer{display:none!important}
+html.embed{scroll-padding-top:12px}
+html.embed .board{padding-top:14px;padding-bottom:40px}
 </style>
 </head>
 <body>
@@ -321,6 +326,22 @@ footer a{color:#f0d9d1}
 var SB_URL='https://zqjgragjzoluppuyshay.supabase.co';
 var SB_KEY='sb_publishable_fuOm-zgbsruyxZDbMTKLig_MFoPVqUg';
 var PAGE_SIZE=10;
+var EMBED=/(?:^|[?&])embed=1(?:&|$)/.test(location.search);
+function notifyParent(type,data){
+  if(!EMBED||window.parent===window)return;
+  try{var m={source:'sacheon-board',type:type};for(var k in (data||{}))m[k]=data[k];window.parent.postMessage(m,location.origin);}catch(e){}
+}
+/* 임베드(홈 안)에서는 iframe 주소나 기록을 건드리지 않는다 — iframe 주소 변경은 브라우저 뒤로가기 기록에 끼어들어 홈의 기록을 망친다. 화면 전환은 메모리(bh)로만 */
+var bh=EMBED?location.hash:'';
+function curHash(){return EMBED?bh:location.hash;}
+function setHash(h){
+  if(EMBED){
+    bh=h?'#'+h:'';
+    route();window.scrollTo(0,0);
+  }else{
+    location.hash=h?'#'+h:'';
+  }
+}
 var CAT_CLASS={'기도제목':'pray','소식':'news','자유글':'free'};
 function $(id){return document.getElementById(id);}
 
@@ -383,6 +404,7 @@ function openList(){
   $('pager').innerHTML='';
   $('listLoading').hidden=false;
   document.title='나눔마당 | 대한예수교장로회 사천교회';
+  notifyParent('view',{view:'list'});
   renderTabs();
   var q='select=id,category,author,title,created_at,comment_count&order=created_at.desc,id.desc&limit='+PAGE_SIZE+'&offset='+((state.page-1)*PAGE_SIZE)+(state.cat!=='전체'?'&category=eq.'+encodeURIComponent(state.cat):'');
   getJSON('posts?'+q,true).then(function(r){
@@ -415,6 +437,7 @@ function renderList(){
   pg.innerHTML=html;
 }
 function goList(){
+  if(EMBED){setHash('');return;}
   if(location.hash) history.replaceState(null,'',location.pathname+location.search);
   openList();
   window.scrollTo(0,0);
@@ -423,6 +446,7 @@ function goList(){
 /* ---------- 글 보기 ---------- */
 function openPost(id){
   showView('view-post');
+  notifyParent('view',{view:'post',id:id});
   $('postMsg').hidden=true;
   $('postBox').innerHTML='<p class="loader">불러오는 중…</p>';
   $('commentsBox').hidden=true;
@@ -470,6 +494,7 @@ function setCategory(cat){
 }
 function openWrite(post){
   showView('view-write');
+  notifyParent('view',{view:'write',id:post?post.id:null});
   state.editing=post?post.id:null;
   $('wTitle').textContent=post?'글 고치기':'글 쓰기';
   $('wSubmit').textContent=post?'수정 저장하기':'등록하기';
@@ -507,8 +532,8 @@ $('pager').addEventListener('click',function(e){
   var b=e.target.closest('button[data-pg]'); if(!b||b.disabled)return;
   state.page=Number(b.dataset.pg); openList(); window.scrollTo(0,0);
 });
-$('btnWrite').onclick=function(){ if(location.hash==='#write') openWrite(null); else location.hash='#write'; };
-$('emptyWrite').onclick=function(){ if(location.hash==='#write') openWrite(null); else location.hash='#write'; };
+$('btnWrite').onclick=function(){ if(curHash()==='#write') openWrite(null); else setHash('write'); };
+$('emptyWrite').onclick=function(){ if(curHash()==='#write') openWrite(null); else setHash('write'); };
 
 $('catSeg').addEventListener('click',function(e){
   var b=e.target.closest('button[data-cat]'); if(b) setCategory(b.dataset.cat);
@@ -531,21 +556,21 @@ $('wForm').addEventListener('submit',function(e){
     job=rpc('update_post',{p_id:state.editing,p_password:pw,p_category:category,p_title:title,p_body:body,p_spam:spam}).then(function(){
       window.__editPw=null;
       var id=state.editing; state.editing=null;
-      toast('글이 수정되었습니다.');
-      if(location.hash==='#post/'+id){ openPost(id); } else { location.hash='#post/'+id; }
+      toast('글이 수정되었습니다.'); notifyParent('changed');
+      if(curHash()==='#post/'+id){ openPost(id); } else { setHash('post/'+id); }
     });
   }else{
     job=rpc('create_post',{p_category:category,p_author:author,p_title:title,p_body:body,p_password:pw,p_spam:spam}).then(function(id){
-      toast('글이 등록되었습니다.');
+      toast('글이 등록되었습니다.'); notifyParent('changed');
       state.editing=null;
-      location.hash='#post/'+id;
+      setHash('post/'+id);
     });
   }
   job.catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; btn.textContent=old; });
 });
 $('wCancel').onclick=function(){
   state.editing=null; window.__editPw=null;
-  if(/^#post\//.test(location.hash)) openPost(Number(location.hash.slice(6)));
+  if(/^#post\//.test(curHash())) openPost(Number(curHash().slice(6)));
   else goList();
 };
 
@@ -588,20 +613,27 @@ $('pwForm').addEventListener('submit',function(e){
   var job=(action==='del-post')?rpc('delete_post',{p_id:id,p_password:pw}):rpc('delete_comment',{p_comment_id:id,p_password:pw});
   job.then(function(){
     closePw();
-    if(action==='del-post'){ toast('글이 삭제되었습니다.'); goList(); }
+    if(action==='del-post'){ toast('글이 삭제되었습니다.'); notifyParent('changed'); goList(); }
     else { toast('댓글이 삭제되었습니다.'); if(state.post) loadComments(state.post.id); }
   }).catch(function(ex){ showErr(err,ex); }).then(function(){ btn.disabled=false; });
 });
 
 /* ---------- 주소(#)에 따라 화면 고르기 ---------- */
 function route(){
-  var h=location.hash.replace(/^#/,'');
+  var h=curHash().replace(/^#/,'');
   var m=h.match(/^post\/(\d+)$/);
   if(m) return openPost(Number(m[1]));
   if(h==='write') return openWrite(null);
   return openList();
 }
 addEventListener('hashchange',route);
+/* 임베드에서는 글 행(#post/…) 클릭도 iframe 주소를 바꾸지 않고 화면만 전환 */
+if(EMBED) document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#post/"]');if(!a)return;
+  e.preventDefault();
+  var h=a.getAttribute('href').slice(1);
+  if(curHash()==='#'+h){route();}else{setHash(h);}
+});
 route();
 })();
 </script>

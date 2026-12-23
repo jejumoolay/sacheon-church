@@ -19,6 +19,7 @@
   shuffle();
   var au = new Audio(song()[0]);
   au.preload = 'auto'; au.volume = 0;
+  au.id = 'bgmAudio'; au.setAttribute('aria-hidden', 'true'); au.style.display = 'none'; document.body.appendChild(au);
   au.addEventListener('ended', function () {   // 다음 곡으로
     last = order[pos]; pos++; if (pos >= order.length) shuffle();
     au.src = song()[0]; label();
