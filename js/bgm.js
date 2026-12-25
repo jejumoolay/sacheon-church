@@ -17,8 +17,12 @@
   }
   function song() { return SONGS[order[pos]]; }
   shuffle();
-  var au = new Audio(song()[0]);
-  au.preload = 'auto'; au.volume = 0;
+  /* 첫 재생 전에는 받지 않는다(preload='none'): 모바일 데이터를 아끼기 위해서.
+   * 브라우저가 소리 자동재생을 허락한 경우(Chrome의 getAutoplayPolicy)에만 화면을 열자마자 재생하고,
+   * 대부분의 브라우저처럼 허락하지 않으면 방문자가 처음 화면을 누르거나 키를 누를 때 파일을 받는다. */
+  var au = new Audio();
+  au.preload = 'none'; au.volume = 0;
+  au.src = song()[0];
   au.id = 'bgmAudio'; au.setAttribute('aria-hidden', 'true'); au.style.display = 'none'; document.body.appendChild(au);
   au.addEventListener('ended', function () {   // 다음 곡으로
     last = order[pos]; pos++; if (pos >= order.length) shuffle();
@@ -94,5 +98,7 @@
   document.addEventListener('visibilitychange', check);
 
   label();
-  if (want) play().then(off, function () {});
+  var autoOK = false;
+  try { autoOK = !!(navigator.getAutoplayPolicy && navigator.getAutoplayPolicy('mediaelement') === 'allowed'); } catch (_) {}
+  if (want && autoOK) play().then(off, function () {});
 })();

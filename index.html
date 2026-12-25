@@ -11,9 +11,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta property="og:title" content="대한예수교장로회 사천교회">
+<meta property="og:title" content="영천 사천교회 — 대한예수교장로회">
 <meta property="og:description" content="평안과 기쁨을 주는 교회 · 1935년 설립 · 경북 영천시 화남면">
-<title>대한예수교장로회 사천교회</title>
+<title>영천 사천교회 — 대한예수교장로회</title>
 <meta name="description" content="대한예수교장로회 사천교회(영천 사천교회) 공식 홈페이지입니다. 경북 영천시 화남면 천문로 1223, 1935년 설립. 평안과 기쁨을 주는 교회. 예배안내, 이번 주 교회소식, 주일설교, 주보, 섬기는 분들, 오시는 길.">
 <meta name="keywords" content="사천교회, 영천 사천교회, 대한예수교장로회 사천교회, 화남면 교회, 영천 화남면 교회, 영천 교회, 사천교회 주보, 사천교회 주일설교, 사천교회 예배시간">
 <link rel="canonical" href="https://4000.podo.ne.kr/">
@@ -41,7 +41,8 @@
 <meta name="claude:search" content="영천 사천교회의 홈페이지입니다. 교회 소개와 비전, 계절별 예배 시간, 이번 주 교회소식, 최근 주일설교, 섬기는 분들, 교회 연혁, 사진 앨범, 오시는 길을 한 페이지에 담았습니다. 예배 방송과 설교 영상은 팝업 창에서 바로 재생되고, 최근 주보를 내려받을 수 있습니다. 붉은 벽돌 예배당 사진과 따뜻한 벽돌색, 하늘색으로 꾸민 교회 웹사이트입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -260,7 +261,7 @@ td.place{color:var(--mute);font-size:14px}
 .rail figcaption span{display:block;font-size:13px;color:var(--mute)}
 /* 나눔마당 자유글 사진 앨범 */
 .bbsalbum{margin:0 0 30px}
-.subhead{font-size:20px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em}
+.subhead{font-size:20px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;font-family:"Pretendard Variable","Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em}
 .subhead small{font-size:14px;font-weight:500;color:var(--mute)}
 .subhead[hidden],.bbsalbum[hidden]{display:none}
 .subcafe{margin-top:2px}
@@ -302,6 +303,7 @@ button.more{background:none;border:0;padding:0;font:inherit;font-weight:700;curs
 .links button:hover,.links button:focus-visible{background:rgba(255,255,255,.2);outline:none}
 button.serm{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .serm .play{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--brick);font-size:13px;font-weight:700}
+.serm .d .th{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:6px;margin-bottom:5px;background:var(--stone)}
 .serm:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(20,8,5,.78);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
@@ -404,7 +406,7 @@ img{height:auto}
   .ngrid,.wgrid{gap:20px}
   .theme{font-size:17px;padding:12px 14px}
   .nlist li{font-size:15px}
-  .serm{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:16px 0}
+  .serm{grid-template-columns:86px minmax(0,1fr);gap:12px;padding:16px 0}
   .serm h3{font-size:18px}
   .serm .play{display:flex;margin:4px 0 0}
   .pastor blockquote{font-size:19px}
@@ -473,8 +475,8 @@ img{height:auto}
 }
 
 /* ===== 시안 C: 깔끔하고 역동적으로 (3D 첫 화면 · 입체 등장 · 기울어지는 카드) ===== */
-body{font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em}
-h1,h2,h3,.strip b,.tl b,.hfacts h3,.hcard h3,.wnow strong{font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.03em}
+body{font-family:"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em}
+h1,h2,h3,.strip b,.tl b,.hfacts h3,.hcard h3,.wnow strong{font-family:"Pretendard Variable","Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.03em}
 h2{font-size:clamp(32px,4.6vw,52px)}
 header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08)}
 .progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;background:linear-gradient(90deg,#e9b96a,#c0482f);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
@@ -507,7 +509,7 @@ header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate
 .hero small::before{content:"";width:28px;height:2px;background:#e9b96a}
 .hero h1{font-size:clamp(46px,7vw,96px);line-height:1.04;letter-spacing:-.045em;margin-top:14px;text-shadow:0 6px 40px rgba(0,0,0,.35)}
 .hero .verse{font-size:clamp(17px,1.8vw,21px);margin:26px 0 34px}
-.hero .verse span{display:block;margin-top:4px;font-family:Pretendard,sans-serif;font-size:14px;letter-spacing:.12em;opacity:.75}
+.hero .verse span{display:block;margin-top:4px;font-family:"Pretendard Variable",sans-serif;font-size:14px;letter-spacing:.12em;opacity:.75}
 .btn{min-height:54px;padding:0 28px;transition:transform .25s,box-shadow .25s,background .25s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.25)}
 .btn.ghost{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(255,255,255,.08)}
@@ -602,7 +604,7 @@ header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate
 @keyframes bgmb{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .bgm-off{display:grid;opacity:.85}.bgm-off svg{width:22px;height:22px}
 .bgm.on .bgm-bars{display:flex}.bgm.on .bgm-off{display:none}
-@media(max-width:760px){.bgm{width:38px;height:38px;right:62px;bottom:auto;top:9px;z-index:11;box-shadow:none;background:rgba(255,255,255,.08)}.bgm-bars{height:15px}.bgm-off svg{width:18px;height:18px}}
+@media(max-width:760px){.bgm{width:44px;height:44px;right:64px;bottom:auto;top:6px;z-index:11;box-shadow:none;background:rgba(255,255,255,.08)}.bgm-bars{height:16px}.bgm-off svg{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){.bgm-bars i{animation:none;transform:scaleY(.6)}}
 
 /* ===== 나눔마당 전체 화면 보기 (홈 페이지를 그대로 둔 채 게시판만 덮어 열기 — 배경음악이 끊기지 않음) ===== */
@@ -621,7 +623,7 @@ body.board-open .bgm{z-index:46}
 @media(max-width:760px){
   .bvbar{height:56px;padding-right:112px}
   .bvtitle{font-size:18px}
-  body.board-open .bgm{top:9px;right:12px;z-index:46}
+  body.board-open .bgm{top:6px;right:12px;z-index:46}
 }
 </style>
 </head>
@@ -648,7 +650,7 @@ body.board-open .bgm{z-index:46}
       <h1>평안과 기쁨을<br>주는 교회</h1>
       <p class="verse">“평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라.” <span>요한복음 14:27</span></p>
       <div class="btns">
-        <a class="btn ghost js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>주일예배 실시간 방송</a>
+        <a class="btn ghost js-live" href="#live"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>예배 실시간 방송</a>
       </div>
     </div>
   </div>
@@ -699,10 +701,10 @@ body.board-open .bgm{z-index:46}
         <ul class="nlist" id="nlist"></ul>
       </article>
       <div class="side">
-        <div class="card live">
-          <h3><span class="dot"></span>주일예배 실시간 방송</h3>
-          <p>현장에 오지 못하시는 분들을 위해 매주 주일예배를 유튜브로 생중계합니다.</p>
-          <a class="btn js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="livelabel">예배 영상 보기</span></a>
+        <div class="card live" id="live">
+          <h3><span class="dot"></span>예배 실시간 방송</h3>
+          <p>현장에 오지 못하시는 분들을 위해 주일예배와 절기 예배를 유튜브로 생중계합니다.</p>
+          <a class="btn js-live" href="#live"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="livelabel">예배 영상 보기</span></a>
         </div>
         <div class="card">
           <div class="date">주보</div>
@@ -745,7 +747,7 @@ body.board-open .bgm{z-index:46}
 <section id="sermons">
   <div class="wrap">
     <h2>주일 말씀</h2>
-    <p class="lead">정연태 위임목사의 최근 주일설교입니다. 제목을 누르면 설교 영상이 바로 재생됩니다.</p>
+    <p class="lead">정연태 위임목사의 최근 주일설교와 주일예배 실시간 방송 영상입니다. 제목을 누르면 영상이 바로 재생됩니다.</p>
     <div class="sgrid" id="serm"></div>
     <a class="more" href="https://cafe.daum.net/dpljh15/9Ig3" target="_blank" rel="noopener">주일설교 동영상 전체 보기 →</a>
   </div>
@@ -870,7 +872,7 @@ body.board-open .bgm{z-index:46}
       </dl>
     </div>
     <div class="links">
-      <a class="js-live" href="https://youtube.com/live/78cSOrpEu3Y" target="_blank" rel="noopener">주일예배 실시간 방송 <span>▶</span></a>
+      <a class="js-live" href="#live">예배 실시간 방송 <span>▶</span></a>
       <button type="button" class="js-bul">주보 보기 <span>›</span></button>
       <a href="https://www.bskorea.or.kr/bible/korbibSearchlist.php" target="_blank" rel="noopener">성경검색 (대한성서공회) <span>↗</span></a>
       <a href="https://map.kakao.com/?q=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%20%EC%98%81%EC%B2%9C%EC%8B%9C%20%ED%99%94%EB%82%A8%EB%A9%B4%20%EC%B2%9C%EB%AC%B8%EB%A1%9C%201223" target="_blank" rel="noopener">카카오맵 길찾기 <span>↗</span></a>
@@ -988,10 +990,12 @@ if(bbsList){
 loadHomeBbs();
 loadBbsAlbum();
 
-const LIVE={'id': 'SXTuEx6XsW8', 'date': '12월 25일'};
+const LIVE={'id': 'SXTuEx6XsW8', 'date': '12월 25일', 'name': '성탄예배'};
 const B=[['2026.12.27', 'bulletins/2026-12-27.pdf', 6], ['2026.12.25', 'bulletins/2026-12-25.pdf', 4], ['2026.12.20', 'bulletins/2026-12-20.pdf', 6], ['2026.12.13', 'bulletins/2026-12-13.pdf', 6], ['2026.12.6', 'bulletins/2026-12-06.pdf', 6], ['2026.11.29', 'bulletins/2026-11-29.pdf', 6], ['2026.11.22', 'bulletins/2026-11-22.pdf', 6], ['2026.11.15', 'bulletins/2026-11-15.pdf', 6], ['2026.11.8', 'bulletins/2026-11-08.pdf', 6], ['2026.11.1', 'bulletins/2026-11-01.pdf', 6]];
-const S=[['26.9.6', '가죽옷을 지어 입히시니라', '창세기 3:16-21', 'rv0aybn2bcf9z11dcefchyv7w'], ['26.8.30', '거절할 줄 아는 사람', '열왕기상 1:1-4', 'rvvblgkorjxyas3v1s8qviroa'], ['26.8.23', '흔들리지 않는 나라', '히브리서 12:18-29', 'rv5xhaye6yhk2pcm1pcfsnv4o'], ['26.8.16', '성실함의 먹을 거리', '시편 37:1-6', 'rv5dgiuhhrftdo1pwbexk8vif'], ['26.8.9', '그리스도 예수 안의 자유', '갈라디아서 4:21-31', 'rvo796451gq16urx8wy1wi05g'], ['26.8.2', '믿는 자의 큰 가족관', '창세기 17:1-8', 'rvl4pq4lizqh1zwvtouif0oa4'], ['26.8.2', '좋은 것으로 채우셨느니라', '욥기 22:17-20', 'rvzg223p7mf5q0rb3bdpn1z8q'], ['26.7.19', '그날이 가까이', '히브리서 10:19-25', 'rvu61eml408f8u9uahc5y3x4c']];
-document.getElementById('serm').innerHTML=S.map(([d,t,v,k],i)=>`<button type="button" class="serm" data-i="${i}"><div class="d">${d}</div><div><h3>${t}</h3><span>${v}</span><span class="play">▶ 영상 보기</span></div></button>`).join('');
+const S=[['26.12.20', '주일예배', '실시간 예배 영상', 'zLYllNM3fW0', 'y'], ['26.12.13', '주일예배', '실시간 예배 영상', '78cSOrpEu3Y', 'y'], ['26.12.6', '주일예배', '실시간 예배 영상', 'tkoLQss2n9w', 'y'], ['26.11.29', '주일예배', '실시간 예배 영상', 'NasMhDSbuA4', 'y'], ['26.11.22', '주일예배', '실시간 예배 영상', '6NAdNn1PsZ0', 'y'], ['26.11.15', '주일예배', '실시간 예배 영상', '0imQWzI1KmQ', 'y'], ['26.11.1', '주일예배', '실시간 예배 영상', 'h17l0O9xwn8', 'y'], ['26.10.25', '주일예배', '실시간 예배 영상', '3AOCCg7dcJY', 'y']];
+const sKind=x=>x[4]||(/^[A-Za-z0-9_-]{11}$/.test(x[3])?'y':'k');
+const sThumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+document.getElementById('serm').innerHTML=S.map((x,i)=>{const [d,t,v,id]=x;const th=sKind(x)==='y'?`<img class="th" src="${sThumb(id)}" alt="" width="480" height="360" loading="lazy" decoding="async">`:'';return `<button type="button" class="serm" data-i="${i}"><div class="d">${th}${d}</div><div><h3>${t}</h3><span>${v}</span><span class="play">▶ 영상 보기</span></div></button>`}).join('');
 
 const M=document.getElementById('modal'),mbox=M.querySelector('.mbox'),mt=document.getElementById('mtitle'),mb=document.getElementById('mbody');
 let back=null;
@@ -1002,11 +1006,12 @@ document.getElementById('mclose').onclick=closeM;window.closeM=closeM;
 M.addEventListener('click',e=>{if(e.target===M)closeM()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden&&FL.hidden)closeM()});
 
+const liveName=LIVE.name||'예배';
 const liveUrl='https://youtube.com/live/'+LIVE.id;
-document.querySelectorAll('.js-live').forEach(a=>{a.href=liveUrl;a.addEventListener('click',e=>{e.preventDefault();openM(`${LIVE.date} 주일예배`,video(`https://www.youtube.com/embed/${LIVE.id}?autoplay=1&rel=0&playsinline=1`)+`<p class="mnote">화면이 나오지 않으면 <a href="${liveUrl}" target="_blank" rel="noopener">유튜브에서 보기</a></p>`)})});
-document.getElementById('livelabel').textContent=`${LIVE.date} 예배 다시 보기`;
+document.querySelectorAll('.js-live').forEach(a=>{a.href=liveUrl;a.addEventListener('click',e=>{e.preventDefault();openM(`${LIVE.date} ${liveName}`,video(`https://www.youtube.com/embed/${LIVE.id}?autoplay=1&rel=0&playsinline=1`)+`<p class="mnote">화면이 나오지 않으면 <a href="${liveUrl}" target="_blank" rel="noopener">유튜브에서 보기</a></p>`)})});
+document.getElementById('livelabel').textContent=`${LIVE.date} ${liveName} 다시 보기`;
 
-document.getElementById('serm').addEventListener('click',e=>{const b=e.target.closest('.serm');if(!b)return;const [d,t,v,k]=S[b.dataset.i];openM(`${t} · ${v}`,video(`https://kakaotv.daum.net/embed/player/cliplink/${k}?service=daum_cafe&autoplay=1`)+`<p class="mnote">20${d.replace(/\./g,'. ')} 주일 · 정연태 위임목사</p>`)});
+document.getElementById('serm').addEventListener('click',e=>{const b=e.target.closest('.serm');if(!b)return;const x=S[b.dataset.i],d=x[0],t=x[1],v=x[2],id=x[3],when=`20${d.replace(/\./g,'. ')}`;if(sKind(x)==='y'){openM(`${t} · ${v}`,video(`https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`)+`<p class="mnote">${when} ${t} · <a href="https://youtu.be/${id}" target="_blank" rel="noopener">유튜브에서 보기</a></p>`);return}openM(`${t} · ${v}`,video(`https://kakaotv.daum.net/embed/player/cliplink/${id}?service=daum_cafe&autoplay=1`)+`<p class="mnote">${when} 주일 · 정연태 위임목사</p>`)});
 
 const kd=x=>{const [y,m,d]=x.split('.');return `${y}년 ${m}월 ${d}일`};
 if(B.length)document.getElementById('bultitle').textContent=`${kd(B[0][0])} 주보`;
@@ -1237,8 +1242,8 @@ tabs.forEach((b,i)=>{b.onclick=()=>sel(b);b.onkeydown=e=>{const k={ArrowRight:1,
 const ST=[['교역자',[['위임목사','정연태'],['부목사','박대일']],1],['시무장로',[['','김병규'],['','이희영'],['','이창완'],['','김일환'],['','황진용']]],['원로장로',[['','이종호'],['','정충웅']]],['은퇴장로',[['','성낙동'],['','이인대'],['','성석용'],['','이성대'],['','김상덕'],['','이태돈'],['','서태옥']]],['찬양대',[['지휘','이항덕']]],['반주',[['피아노','정예정'],['피아노','강정화'],['피아노','김주영'],['오르간','이수아']]]];
 document.getElementById('staffList').innerHTML=ST.map(([g,l,m])=>`<div class="sgrp ${m?'lead-row':''}"><h3>${g}</h3><div class="names">${l.map(([r,n])=>`<span>${r?`<small>${r}</small>`:''}${n}</span>`).join('')}</div></div>`).join('');
 
-const G=[['g7','특별새벽기도회 (총동원 새생명 전도)','2026년 11월 9–15일',180],['g1','가족찬양대회','2026년 11월 15일',179],['g5','성탄트리 점등식','2026년 12월 2일',182],['g4','추수감사절 공동식사','2026년 11월 15일',181],['g2','여름성경학교','2026년 8월 1–2일',173],['g3','창립 91주년 · 어버이 초청주일','2026년 5월 10일',166],['g6','여름성경학교','2026년 8월',170]];
-const AM={"180":[["i","c703cf7da5167651b62f557857e6f6a12c18fd07"],["i","666bc184d7dc140333099dc9c857c48414595340"],["i","07c02c24a8486a878f0f5b2d06f3e18f8a99c859"],["i","747868834bac5a1227e3198376784e0bc8d97f2b"],["i","7b432310a4ce97968f05b171603fbae87c32b4fe"],["i","aeb04ede14cf1dff0d2d7b233e3df24cb15cfa32"],["i","490e871c30b272d7ee646fae01fd3cdcae240194"],["i","d27e621810611249cbaa24760da7d9019a63c60c"],["i","ce8e9ed3fb85a71f57308e87b2702182879726da"],["i","1caab415efa01ac8cb84040105e6014f4e367aae"]],"179":[["i","64ab8d48e0478e09cc1aa69d3a67038797b67fa3"],["i","4cf959b79a73dd267c40ac46d3288b4aa27170dc"],["i","10cde834a6838115bef6ab402c685b06ed418cfb"],["i","8114b99fef6eb805b549239ba4c23cd6c1128c70"],["i","a84074148c0085c80f35011c694ca853825a4c41"],["i","d8ed7c512585b205aff93a9ca2f971a32d72fbdd"],["i","492bc1cd00a8ba8fbfa03a558a37ceea32dffcda"],["i","2e8fcf3c3356a9e00e635f8d953b3a37293705ed"],["i","62fca1490b85e3dc93c9303b33a39f72837b5ee6"],["i","880fc985c0e59dd81c917b6c7e3f93fb08de3d01"],["i","5e5a9292649202d472f4144f3ac4635bca10bd42"],["i","329e8a95df367f1b25006d58f69713e374c59702"],["i","b1c85ce3df72c4d522cb95659070f30a2cf859d0"],["i","c754153617cbaeaed38a6820fb11be54a63369ab"],["i","4e6d625b218c45ad626fffb97f1f6ee52e918dd0"],["i","815bac4095e7ccc81f34ef712639461ee6f41e08"],["i","3830e6fe8bf84b27926d536317bb55dfaf794862"],["i","96146c54caccb24825fff13e617c6fa0eaef9e02"],["i","0db78c9eb2cacd677213cf3cef26f463e87b9360"]],"182":[["i","a32fba03437cb19ad42e23611ade7704fa3a95f2"],["i","094cd16d8f90038a739532aec65acf0e23036bbe"],["i","51e2cee7f5d3b3a883dcff93b20a37272c796a24"],["i","6e1b3c11f0519754103779440a7235302fa2601a"],["i","63acce4dfbb6a24b9494ec6badf9312e729e1e64"],["i","9bf29fc3091867d227d2800f063ba9bef3970aea"]],"181":[["i","4f5f07fa3d1e73b2614760b4655ad2af58110657"],["i","e8644ee71eb451c2a765c7c9716c7d28ce324ab8"],["i","39af9db8345ee1d965bf79d04293ca9cd5a8dd32"],["i","c9d740ffeb6fbbc10991fdf21d99a0e962b543a0"],["i","6d72ca1d8fb8de651f0c830ac2dfa801105e4be2"],["i","0e01f8618c498e08d1136ba07fa59e0221110ce9"],["i","ec45c904e911580f5ea41a957e444bf9d4c0d3e4"],["i","0eb46610b878bf250f4497daaecc8436a08a2de8"]],"173":[["i","b800ffb2f68707d5ab4de8451ea43c895e0e56e7"],["i","f7a066a136e134b315d2b43b21c418870169c93d"],["i","32908a00890e8aa43b595de226d0e26c239bb3e6"],["i","d3766fae2de5fd56571ff1fabcbcb16b31b70e7a"],["i","f66937420785c71acc930b915e644ebde7e8a2cb"],["i","c04480952bae9c75cac5aa0858996b4a247ffccc"],["i","69c6a3ff96473a142198a93d099d52c3470962a2"],["i","7f9b652167b671c61794303a2c89fab5612983ad"],["i","cd9ea8aae33bf09bee3a927e999b0f2947d816d5"],["i","50939e2352b530ace2f7fd466cda9465fe834b2a"],["i","f232f6a682dce1995d5311c4834417849debd764"],["i","28cedda00249fa1abe3f4a73d0c71b40f728cadb"],["i","a4ae6f5001d952bfee7fa7e0fd528582baf49fed"],["i","51aabeb05a07e70e452ba06cb745074b953c3dec"],["i","19deb57eaa207b69928a0bdda69c9b667ab0b99d"],["i","7079d3a77e62b1622d3b6db6c3bdedc76b2a5e0d"],["i","7c24e2d5743e6e695a730398ec8660f4856b58f3"],["i","fcdd691b5705195fd1cf7f8c8314aa6af128bfca"],["i","54997a6c182cd529bcabea64419345b4113e60d3"]],"166":[["i","d8faeb750fe86287a33df2cc9d03878358fabeee"],["i","4e6050ccc079c5c4071646df94546b17108ac5b3"],["i","ec10c935cba0bb7da68f14410f538156c1457ad2"],["i","4c5a9d773657d00c31206ce619ce296ecaed097d"],["i","b9be366379c70008bf6e29997b1439747fb14dfe"],["i","49b14bab49a565c488d753a28cf713e19688c487"],["i","3a103defa5cb445b6566ae3f089001d26448e45b"],["i","aa97ee4246567243d6b59c902be1aa8db2bbba59"],["i","a96a4f3e342cff41c2f1312ad5ba518fd1354841"],["i","4eada3b9bff953afad604abceb4a335b3800ad51"]],"170":[["i","e680279fe74cdd1dc261b3ba3f461f0c9c5f27d9"],["i","89c936a821153ae08b40bf843b1410acbe851058"],["i","38e3df7dbeec7d2710eae0fd8d99b0b3950ecced"],["i","25eddd82a0f7e64d91c196bae39ac2a56a0a9fce"],["i","438af12f5d95e8f59673a4ae810950abcbf8c8e1"],["i","89decae61a0ec694bf3af322011480ca07f51534"],["i","7fca6dd1dae7f31b4d1bf6ce5932184b6acb264b"],["i","bb5ce3e51b0e216ceb3f2795b86d878f7aaf2a6a"],["i","7ffb8ede1acaeec4ab1007d68cecc859f3953e0f"],["i","c6acde93e25a6fe0a7d31225c4c6787dc7c5c64a"],["i","fdfbca965a2cd01ce167628ff62cbf6081063078"],["i","e4869401073e5f3fcef407d1c02bce2fe494c999"],["i","6668e23ceb4ecec404ae28d08699be7a55638456"],["i","14a4bb6a9de0188dfbfd8c154daebc1e6260efa0"],["i","a79efc2a25b7d4e8a70d99c07d95433ec1e720b2"],["i","5bbf9425de08552c957fecc4a686365171286e19"],["i","21e372a35559466dab96879ab9c94b3c58898611"],["i","1f023e03b22ad278843da52f33a5e0ef25bb1630"],["i","12721002de39bf358b4c13c19d649600f1b052c9"],["i","da972567620ed248450de956bb454feb0163c24f"]]};
+const G=[['g8','성탄발표회','2026년 12월 20일',183],['g7','특별새벽기도회 (총동원 새생명 전도)','2026년 11월 9–15일',180],['g1','가족찬양대회','2026년 11월 15일',179],['g5','성탄트리 점등식','2026년 12월 2일',182],['g4','추수감사절 공동식사','2026년 11월 15일',181],['g2','여름성경학교','2026년 8월 1–2일',173],['g6','여름성경학교','2026년 8월',170]];
+const AM={"183":[["i","34d50194ff12d093c329fd7a332fb0352803681d"],["i","9a2f07652b3715142e4e3b3b89c3b8613b3e1676"],["i","fe79b87ac6ae88f20f17098f144c4717c00b13e4"],["i","59a1c4bdb9955cbdcfd2af025780b62434ecbf75"],["i","3e911684843444c28545b7a8095fa634e0c3ecb4"],["i","f5cf70e86a06dcd92887f5e70661be6b348d2657"],["i","ac80d7afe28031b32aa7e88cb9e4a6fb52889710"],["i","baf7209f77d6582104bb4e10eb2b674c8f56bfcb"],["i","59057ec8b043e4e39bec25a7969b6bef91c5b445"],["i","b70dc728e6570d4ec12b12f8c45358b0986a1880"],["i","2412ffedda11bd72f95d80a1ac909c0eff5e0bb8"],["i","a126d4bc2ce43990db7d73c9dcd313e8fa3494b5"],["i","f75c0d3b37efa51370ff52c7c774528bc2c282a1"],["i","58d3a7834af0407d08876818788a4ec53214d14d"],["i","05e3bab4d77778ef636defd7c6acfffd5c9ee960"],["i","da2c8b98176d80c1cf40529cf8b28cfbe2306a6a"],["i","53886927f9c7fd100039654db5798c456faa5de8"],["i","1de09a7ce47040b755b333d0702cdf44599af1e8"]],"180":[["i","c703cf7da5167651b62f557857e6f6a12c18fd07"],["i","666bc184d7dc140333099dc9c857c48414595340"],["i","07c02c24a8486a878f0f5b2d06f3e18f8a99c859"],["i","747868834bac5a1227e3198376784e0bc8d97f2b"],["i","7b432310a4ce97968f05b171603fbae87c32b4fe"],["i","aeb04ede14cf1dff0d2d7b233e3df24cb15cfa32"],["i","490e871c30b272d7ee646fae01fd3cdcae240194"],["i","d27e621810611249cbaa24760da7d9019a63c60c"],["i","ce8e9ed3fb85a71f57308e87b2702182879726da"],["i","1caab415efa01ac8cb84040105e6014f4e367aae"]],"179":[["i","64ab8d48e0478e09cc1aa69d3a67038797b67fa3"],["i","4cf959b79a73dd267c40ac46d3288b4aa27170dc"],["i","10cde834a6838115bef6ab402c685b06ed418cfb"],["i","8114b99fef6eb805b549239ba4c23cd6c1128c70"],["i","a84074148c0085c80f35011c694ca853825a4c41"],["i","d8ed7c512585b205aff93a9ca2f971a32d72fbdd"],["i","492bc1cd00a8ba8fbfa03a558a37ceea32dffcda"],["i","2e8fcf3c3356a9e00e635f8d953b3a37293705ed"],["i","62fca1490b85e3dc93c9303b33a39f72837b5ee6"],["i","880fc985c0e59dd81c917b6c7e3f93fb08de3d01"],["i","5e5a9292649202d472f4144f3ac4635bca10bd42"],["i","329e8a95df367f1b25006d58f69713e374c59702"],["i","b1c85ce3df72c4d522cb95659070f30a2cf859d0"],["i","c754153617cbaeaed38a6820fb11be54a63369ab"],["i","4e6d625b218c45ad626fffb97f1f6ee52e918dd0"],["i","815bac4095e7ccc81f34ef712639461ee6f41e08"],["i","3830e6fe8bf84b27926d536317bb55dfaf794862"],["i","96146c54caccb24825fff13e617c6fa0eaef9e02"],["i","0db78c9eb2cacd677213cf3cef26f463e87b9360"]],"182":[["i","a32fba03437cb19ad42e23611ade7704fa3a95f2"],["i","094cd16d8f90038a739532aec65acf0e23036bbe"],["i","51e2cee7f5d3b3a883dcff93b20a37272c796a24"],["i","6e1b3c11f0519754103779440a7235302fa2601a"],["i","63acce4dfbb6a24b9494ec6badf9312e729e1e64"],["i","9bf29fc3091867d227d2800f063ba9bef3970aea"]],"181":[["i","4f5f07fa3d1e73b2614760b4655ad2af58110657"],["i","e8644ee71eb451c2a765c7c9716c7d28ce324ab8"],["i","39af9db8345ee1d965bf79d04293ca9cd5a8dd32"],["i","c9d740ffeb6fbbc10991fdf21d99a0e962b543a0"],["i","6d72ca1d8fb8de651f0c830ac2dfa801105e4be2"],["i","0e01f8618c498e08d1136ba07fa59e0221110ce9"],["i","ec45c904e911580f5ea41a957e444bf9d4c0d3e4"],["i","0eb46610b878bf250f4497daaecc8436a08a2de8"]],"173":[["i","b800ffb2f68707d5ab4de8451ea43c895e0e56e7"],["i","f7a066a136e134b315d2b43b21c418870169c93d"],["i","32908a00890e8aa43b595de226d0e26c239bb3e6"],["i","d3766fae2de5fd56571ff1fabcbcb16b31b70e7a"],["i","f66937420785c71acc930b915e644ebde7e8a2cb"],["i","c04480952bae9c75cac5aa0858996b4a247ffccc"],["i","69c6a3ff96473a142198a93d099d52c3470962a2"],["i","7f9b652167b671c61794303a2c89fab5612983ad"],["i","cd9ea8aae33bf09bee3a927e999b0f2947d816d5"],["i","50939e2352b530ace2f7fd466cda9465fe834b2a"],["i","f232f6a682dce1995d5311c4834417849debd764"],["i","28cedda00249fa1abe3f4a73d0c71b40f728cadb"],["i","a4ae6f5001d952bfee7fa7e0fd528582baf49fed"],["i","51aabeb05a07e70e452ba06cb745074b953c3dec"],["i","19deb57eaa207b69928a0bdda69c9b667ab0b99d"],["i","7079d3a77e62b1622d3b6db6c3bdedc76b2a5e0d"],["i","7c24e2d5743e6e695a730398ec8660f4856b58f3"],["i","fcdd691b5705195fd1cf7f8c8314aa6af128bfca"],["i","54997a6c182cd529bcabea64419345b4113e60d3"]],"170":[["i","e680279fe74cdd1dc261b3ba3f461f0c9c5f27d9"],["i","89c936a821153ae08b40bf843b1410acbe851058"],["i","38e3df7dbeec7d2710eae0fd8d99b0b3950ecced"],["i","25eddd82a0f7e64d91c196bae39ac2a56a0a9fce"],["i","438af12f5d95e8f59673a4ae810950abcbf8c8e1"],["i","89decae61a0ec694bf3af322011480ca07f51534"],["i","7fca6dd1dae7f31b4d1bf6ce5932184b6acb264b"],["i","bb5ce3e51b0e216ceb3f2795b86d878f7aaf2a6a"],["i","7ffb8ede1acaeec4ab1007d68cecc859f3953e0f"],["i","c6acde93e25a6fe0a7d31225c4c6787dc7c5c64a"],["i","fdfbca965a2cd01ce167628ff62cbf6081063078"],["i","e4869401073e5f3fcef407d1c02bce2fe494c999"],["i","6668e23ceb4ecec404ae28d08699be7a55638456"],["i","14a4bb6a9de0188dfbfd8c154daebc1e6260efa0"],["i","a79efc2a25b7d4e8a70d99c07d95433ec1e720b2"],["i","5bbf9425de08552c957fecc4a686365171286e19"],["i","21e372a35559466dab96879ab9c94b3c58898611"],["i","1f023e03b22ad278843da52f33a5e0ef25bb1630"],["i","12721002de39bf358b4c13c19d649600f1b052c9"],["i","da972567620ed248450de956bb454feb0163c24f"]]};
 const rail=document.getElementById('rail');
 rail.innerHTML=G.map(([f,t,d,id],n)=>`<figure><button type="button" class="gopen" data-n="${n}" aria-label="${t} 사진 모두 보기"><img src="img/${f}.jpg" alt="${t}" loading="lazy">${AM[id]?`<span class="gcount">${AM[id].filter(x=>x[0]==='i').length}${AM[id].some(x=>x[0]!=='i')?' · 영상 '+AM[id].filter(x=>x[0]!=='i').length:''}</span>`:''}</button><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('.gopen');if(b)openLB(+b.dataset.n,b)});
