@@ -1,7 +1,9 @@
 # 매시간 다음 카페를 확인해 실시간 방송(LIVE)·주일설교(S)·주보(B, PDF·쪽 그림)를 자동으로 고칩니다.
 # Claude를 쓰지 않고 tools/cafe.py, tools/sync.py만 돌립니다. 새 글이 없으면 아무것도 커밋하지 않습니다.
 # 교회소식·앨범·공지는 판단이 필요해서 여기서는 고치지 않습니다(일요일 Claude 예약작업이 맡음).
-# 실패하면 GitHub가 저장소 주인에게 이메일로 알립니다.
+# 실패 알림(2026-12-25): GitHub 서버에서 다음 카페 접속이 일시적으로 막히는 일이 잦아
+# 1회 실패는 경고만 남기고, 연속 2회 실패했을 때만 워크플로를 실패로 끝내 메일을 보냅니다.
+# (연속 횟수는 .github/cafe-sync-state.json에 기록하고, 성공하면 0으로 되돌립니다.)
 name: 카페 자동 확인 (매시간)
 
 on:
@@ -31,7 +33,7 @@ env:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -40,9 +42,11 @@ jobs:
           python-version: '3.12'
 
       - name: 카페 읽기
+        id: cafe
+        continue-on-error: true
         run: |
-          # 카페가 잠깐 응답하지 않을 때를 대비해: cafe.py 안에서 주소마다 4번까지 시도하고,
-          # 그래도 실패하면 3분 쉬었다가 전체를 한 번 더 읽음
+          # 카페가 잠깐 응답하지 않을 때를 대비해: cafe.py 안에서 주소마다 2번(연결 25초)까지 시도하고,
+          # 그래도 실패하면 2분 쉬었다가 전체를 한 번 더 읽음. 재시도에 쓰는 시간은 합쳐 5분 이내.
           for try in 1 2; do
             if [ "$LIVE_ONLY" = true ]; then
               python3 -I tools/cafe.py --only 9GKT > "$RUNNER_TEMP/cafe.json" && break
@@ -50,8 +54,8 @@ jobs:
               python3 -I tools/cafe.py > "$RUNNER_TEMP/cafe.json" && break
             fi
             if [ "$try" = 2 ]; then exit 1; fi
-            echo "::warning::카페 읽기 실패 — 3분 뒤 다시 시도합니다"
-            sleep 180
+            echo "::warning::카페 읽기 실패 — 2분 뒤 다시 시도합니다"
+            sleep 120
           done
           # 게시판을 하나라도 못 읽으면(접속 실패·카페 구조 변경) 홈페이지를 고치지 않고 실패로 끝냄
           python3 -I - "$RUNNER_TEMP/cafe.json" <<'PY'
@@ -66,8 +70,55 @@ jobs:
               print(k, "→", d[k]["articles"][0]["title"])
           PY
 
+      - name: 카페 읽기 실패 기록
+        id: failstate
+        if: steps.cafe.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          streak=$(python3 -I tools/cafe_state.py fail)
+          echo "streak=$streak" >> "$GITHUB_OUTPUT"
+          echo "[카페 읽기] 연속 실패 ${streak}회" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/cafe-sync-state.json
+          if git diff --cached --quiet; then
+            echo "상태 파일 변화 없음"
+            exit 0
+          fi
+          git commit -q -m "카페 자동 확인 실패 기록 ${streak}회 ($(date '+%Y-%m-%d %H:%M'))"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && break
+            sleep 10
+          done
+
+      - name: 연속 실패 판정
+        if: steps.cafe.outcome == 'failure'
+        run: |
+          if [ "${{ steps.failstate.outputs.streak }}" -ge 2 ]; then
+            echo "::error::카페 읽기를 2회 연속 실패했습니다(${{ steps.failstate.outputs.streak }}회). 홈페이지는 직전 내용을 그대로 두었습니다."
+            exit 1
+          fi
+          echo "::warning::카페 읽기 1회 실패 — 일시적일 수 있어 실패로 알리지 않습니다. 다음 실행에서도 실패하면 워크플로를 실패로 끝내 알립니다."
+
+      - name: 카페 읽기 성공 기록 (연속 실패 초기화)
+        if: steps.cafe.outcome == 'success'
+        run: |
+          set -euo pipefail
+          before=$(python3 -I -c "import json;print(json.load(open('.github/cafe-sync-state.json')).get('fail_streak',0))")
+          python3 -I tools/cafe_state.py ok > /dev/null
+          if [ "$before" = "0" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/cafe-sync-state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "카페 자동 확인 성공 — 연속 실패 기록 초기화 ($(date '+%Y-%m-%d %H:%M'))"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && break
+            sleep 10
+          done
+
       - name: 주보 PDF 변환 도구 설치
-        if: env.LIVE_ONLY != 'true'
+        if: env.LIVE_ONLY != 'true' && steps.cafe.outcome == 'success'
         run: |
           pip install -q olefile
           npm install -g playwright@1 >/dev/null
@@ -75,14 +126,17 @@ jobs:
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
 
       - name: 홈페이지 고치기
+        if: steps.cafe.outcome == 'success'
         run: |
+          set -o pipefail
           python3 -I tools/sync.py "$RUNNER_TEMP/cafe.json" $([ "$LIVE_ONLY" = true ] && echo --live-only) | tee "$RUNNER_TEMP/sync.log"
 
       - name: 앨범 사진 목록 고치기
-        if: env.LIVE_ONLY != 'true'
+        if: env.LIVE_ONLY != 'true' && steps.cafe.outcome == 'success'
         run: python3 -I tools/album.py index.html
 
       - name: 바뀐 것이 있으면 커밋하고 푸시
+        if: steps.cafe.outcome == 'success'
         run: |
           find . -name __pycache__ -prune -exec rm -rf {} +
           git add -A index.html bulletins
@@ -103,9 +157,16 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
 
-      - name: 주보 변환 경고 확인
+      - name: 주보 변환 경고 (커밋은 이미 됐으므로 실패로 끝내지 않음)
+        if: env.LIVE_ONLY != 'true' && steps.cafe.outcome == 'success'
         run: |
           if grep -q '^경고:' "$RUNNER_TEMP/sync.log"; then
-            grep '^경고:' "$RUNNER_TEMP/sync.log" | sed 's/^/::error::/'
-            exit 1
+            grep '^경고:' "$RUNNER_TEMP/sync.log" | sed 's/^/::warning::/'
+            {
+              echo '### 주보 변환 경고'
+              echo '```'
+              grep '^경고:' "$RUNNER_TEMP/sync.log"
+              echo '```'
+              echo '주보 변환을 하지 못한 주는 hwp 파일을 그대로 걸어 두었고, 다음 실행에서 다시 시도합니다. 이 경고는 워크플로를 실패로 끝내지 않습니다.'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
