@@ -80,3 +80,12 @@ table{border-collapse:collapse;width:100%}
 .news li.box{padding:.45em .6em;margin-top:.7em;background:#f3e9e2;color:#6f3527;font-weight:700;text-align:center;border-radius:1.5mm}
 .news li.box:before{display:none}
 .srow .pill{font-size:.667em;height:1.58em;border-radius:.79em;min-width:6.4em}
+/* ---------- 수요기도회 자리의 예배 안내(송구영신) / 성경공부 자리의 특별 예식(은퇴예식) ---------- */
+.svcbox{text-align:center;padding:.1em 0 .2em}
+.svcbox .sbt{font-family:'Gowun Batang',serif;font-weight:700;font-size:1.35em;color:#6f3527;letter-spacing:1px;margin:.05em 0 .3em}
+.svcbox .sbd{font-size:1.12em;font-weight:700;color:#2b1d17;margin:.15em 0}
+.svcbox .sbn{font-size:.93em;color:#7a5a4a;margin:.12em 0}
+.rite .rr{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.42em .1em;border-bottom:.2mm dotted #cdb7aa}
+.rite .rr b{font-weight:700}
+.rite .rr span{color:#7a5a4a;font-size:.92em;text-align:right}
+.rite .rt{margin:.3em 0 .8em;padding:.55em .7em .5em .85em;border-left:.8mm solid #d9b9a8;background:#faf3ec;text-align:justify;line-height:1.6;font-size:.95em}

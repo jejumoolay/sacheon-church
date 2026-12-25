@@ -8,8 +8,11 @@
 
 쪽 구성
   1 표지 (사진, 표어, 섬기는 분들)       2 주일 낮 예배 + 예배 봉사위원
-  3 오후 찬양예배, 수요기도회, 새벽기도회 4 주간 성경공부 (+ 성경공부·목장 전도 현황)
+  3 오후 찬양예배, 수요기도회(없는 주보는 생략), 새벽기도회
+  4 주간 성경공부(없는 주보는 그 자리의 특별 예식) (+ 성경공부·목장 전도 현황)
   5 탈무드(목회 칼럼), 월중 행사, 예배시간 안내   6 교회 소식·알림, 향기로운 예물 (+ 기도하는 선교지)
+송년주일처럼 수요기도회·주간 성경공부 칸이 없는 양식은 빈 값으로 보고 그 칸만 생략합니다
+(그 자리에 송구영신·은퇴예식 같은 상자가 들어오면 그 내용을 대신 그립니다).
 주보 틀(제목 글자)을 찾지 못하면 오류로 멈춥니다(종료 코드 2). 그때는 PDF를 만들지 않습니다.
 필요한 것: olefile, node + playwright(크로미움)
 """
@@ -55,6 +58,15 @@ def find(blocks, key, start=0):
         if b["t"] == "p" and key in norm(b["text"]):
             return i
     raise JuboError(f"주보에서 '{key}' 제목을 찾지 못했습니다")
+
+
+def find_opt(blocks, key, start=0):
+    """주보 양식에 따라 아예 없는 제목(수요기도회·주간 성경공부 등)은 None을 돌려준다."""
+    for i in range(start, len(blocks)):
+        b = blocks[i]
+        if b["t"] == "p" and key in norm(b["text"]):
+            return i
+    return None
 
 
 def next_tbl(blocks, i):
@@ -163,37 +175,60 @@ def parse(blocks):
     _, t = next_tbl(blocks, i)
     d["volunteer"] = table_html(t, "vol")
     i = find(blocks, "오후찬양예배")
-    k, t = next_tbl(blocks, i)
+    kpm, t = next_tbl(blocks, i)
     d["pm"] = order(t)
+    d["pm_sub"] = " ".join(clean(b["text"]) for b in blocks[i + 1:kpm] if b["t"] == "p" and not b["box"])
     d["pm_next"] = ""
-    if blocks[k + 1]["t"] == "p" and "다음" in blocks[k + 1]["text"]:
-        d["pm_next"] = clean(blocks[k + 1]["text"]).strip("()")
-    i = find(blocks, "수요기도회")
-    _, t = next_tbl(blocks, i)
-    d["wed"] = order(t)
+    if blocks[kpm + 1]["t"] == "p" and "다음" in blocks[kpm + 1]["text"]:
+        d["pm_next"] = clean(blocks[kpm + 1]["text"]).strip("()")
+    # 수요기도회 — 송년주일처럼 이 칸이 없는 주보도 있어 빈 값으로 둔다
+    iw = find_opt(blocks, "수요기도회")
+    d["wed"] = order(next_tbl(blocks, iw)[1]) if iw is not None else None
     i = find(blocks, "새벽기도회")
     k, t = next_tbl(blocks, i)
     dawn = [clean(x) for c in sorted(t["cells"], key=lambda c: c["c"]) for x in c["lines"]]
     d["dawn"] = dawn
-    q = find(blocks, "주간성경공부")
-    d["quiz_range"] = " ".join(clean(b["text"]) for b in blocks[k + 1:q] if b["t"] == "p")
-    # 성경공부 문제
-    _, t6 = next_tbl(blocks, q)
-    k7, t7 = next_tbl(blocks, blocks.index(t6))
-    qs = " ".join(PUA.sub("", x) for x in t7["cells"][0]["lines"])
-    qs = re.sub(r"\s+", " ", qs)
-    items = re.split(r"(?:(?<=\s)|^)(?=\d{1,2}\.\s)", qs)
-    quiz = []
-    for it in items:
-        it = it.strip()
-        mm = re.match(r"(\d{1,2})\.\s*(.*?)\s*(①.*)$", it)
-        if not mm:
-            continue
-        ch = [c.strip() for c in re.split(r"[①②③④]", mm.group(3)) if c.strip()]
-        quiz.append([mm.group(1), mm.group(2), ch])
-    if len(quiz) < 5:
-        raise JuboError("주간 성경공부 문제를 읽지 못했습니다")
-    d["quiz"] = quiz
+    # 수요기도회 자리에 다른 예배 안내 상자(예: 송구영신)가 대신 들어온 경우
+    d["extra_service"] = None
+    for bi in range(kpm + 1, i):
+        b = blocks[bi]
+        if b["t"] == "p" and b["box"].startswith("G") and "수요기도회" not in norm(b["text"]):
+            lines = [clean(nb["text"]) for nb in blocks[bi + 1:i] if nb["t"] == "p" and not nb["box"]]
+            d["extra_service"] = {"title": clean(b["text"]), "lines": [x for x in lines if x]}
+            break
+    # 주간 성경공부 — 이 칸이 없는 주보도 있어 빈 값으로 둔다
+    q = find_opt(blocks, "주간성경공부", k + 1)
+    d["quiz_range"], d["quiz"] = "", []
+    d["p4_extra"] = None
+    if q is not None:
+        d["quiz_range"] = " ".join(clean(b["text"]) for b in blocks[k + 1:q] if b["t"] == "p" and not b["box"])
+        # 성경공부 문제
+        _, t6 = next_tbl(blocks, q)
+        k7, t7 = next_tbl(blocks, blocks.index(t6))
+        qs = " ".join(PUA.sub("", x) for x in t7["cells"][0]["lines"])
+        qs = re.sub(r"\s+", " ", qs)
+        items = re.split(r"(?:(?<=\s)|^)(?=\d{1,2}\.\s)", qs)
+        quiz = []
+        for it in items:
+            it = it.strip()
+            mm = re.match(r"(\d{1,2})\.\s*(.*?)\s*(①.*)$", it)
+            if not mm:
+                continue
+            ch = [c.strip() for c in re.split(r"[①②③④]", mm.group(3)) if c.strip()]
+            quiz.append([mm.group(1), mm.group(2), ch])
+        if len(quiz) < 5:
+            raise JuboError("주간 성경공부 문제를 읽지 못했습니다")
+        d["quiz"] = quiz
+    else:
+        # 주간 성경공부 자리에 다른 상자(예: 은퇴예식)가 대신 들어온 경우
+        for bi in range(k + 1, len(blocks)):
+            b = blocks[bi]
+            if b["t"] == "p" and "탈무드" in norm(b["text"]):
+                break
+            if b["t"] == "p" and b["box"].startswith("G"):
+                _, tt = next_tbl(blocks, bi)
+                d["p4_extra"] = {"title": clean(b["text"]), "lines": [clean(x) for x in tt["cells"][0]["lines"]]}
+                break
     # 목회 칼럼
     i = find(blocks, "탈무드")
     d["col_title"] = clean(blocks[i]["text"])
@@ -287,6 +322,47 @@ def news_html(news):
     return "".join(out)
 
 
+def svcbox_html(x):
+    """수요기도회 자리에 대신 온 예배 안내(송구영신): 제목 상자 + 설명 줄들."""
+    sub, dates, notes = "", [], []
+    for ln in x["lines"]:
+        if re.search(r"\d{1,2}월\s*\d|\d{1,2}:\d{2}|오전|오후", ln):
+            dates.append(ln)
+        elif ln.startswith("(") and ln.endswith(")"):
+            notes.append(ln.strip("()"))
+        elif not sub:
+            sub = ln
+        else:
+            notes.append(ln)
+    h = [f'<h2>{e(x["title"])}</h2><div class="svcbox">']
+    if sub:
+        h.append(f'<div class="sbt">{e(sub)}</div>')
+    for x1 in dates:
+        h.append(f'<div class="sbd">{e(x1)}</div>')
+    for x1 in notes:
+        h.append(f'<div class="sbn">{e(x1)}</div>')
+    h.append("</div>")
+    return "".join(h)
+
+
+def rite_html(x, with_title=True):
+    """주간 성경공부 자리에 대신 온 예식 순서(은퇴예식): '▶ 순서 / 맡은이' 줄과 긴 선포문."""
+    h = [(f'<h2>{e(x["title"])}</h2>' if with_title else "") + '<div class="rite">']
+    for ln in x["lines"]:
+        if ln.startswith("▶"):
+            tx = ln.lstrip("▶").strip()
+            if "/" in tx:
+                lab, who = tx.split("/", 1)
+                lab, who = clean(lab), clean(who).strip("()")
+            else:
+                lab, who = clean(tx), ""
+            h.append(f'<div class="rr"><b>{e(lab)}</b><span>{e(who)}</span></div>')
+        elif ln:
+            h.append(f'<p class="rt">{e(ln)}</p>')
+    h.append("</div>")
+    return "".join(h)
+
+
 def page(n, title, body, d, cls="", total=6, label="사천교회 주보", fs=None):
     fsa = f' data-fs="{fs}"' if fs else ""
     return f'''<section class="pg {cls}"><header class="ph"><span class="pt">{e(title)}</span><span class="pd">{e(label)} · {e(d["date"])}</span></header>
@@ -315,16 +391,22 @@ def render(d):
 <div class="pastor">위임목사 <b>정연태</b></div></div>
 <div class="staff">{"".join(staff)}</div></section>'''
     p2 = order_html(d["main"]) + f'<h3>{e(d["volunteer_title"])}</h3>' + d["volunteer"]
-    p3 = (order_html(d["pm"]) + (f'<p class="note">다음 주 찬양 : {e(d["pm_next"].split(":", 1)[-1].strip())}</p>' if d["pm_next"] else "")
-          + '<h2>수요 기도회</h2>' + order_html(d["wed"])
+    pm_sub = d.get("pm_sub", "").strip("()").strip()
+    p3 = (order_html(d["pm"]) + (f'<p class="note">{e(pm_sub)}</p>' if pm_sub else "")
+          + (f'<p class="note">다음 주 찬양 : {e(d["pm_next"].split(":", 1)[-1].strip())}</p>' if d["pm_next"] else "")
+          + (svcbox_html(d["extra_service"]) if d.get("extra_service") else "")
+          + ('<h2>수요 기도회</h2>' + order_html(d["wed"]) if d.get("wed") else "")
           + '<h2>새벽 기도회</h2><div class="dawn">' + " · ".join(e(x) for x in d["dawn"]) + "</div>")
     events = f'<h2>{e(d["events_title"])}</h2><ul class="events">' + "".join(
         f'<li><b>{e(m.group(1))}</b>{e(m.group(2))}</li>' if (m := re.match(r"^(\d{1,2}\([^)]*\))\s*[:：]\s*(.*)$", x)) else f"<li>{e(x)}</li>"
         for x in d["events"]) + "</ul>"
     quiz = "".join(f'<li><p class="q"><b>{e(n)}.</b> {e(q)}</p><ol class="ch">' + "".join(f"<li>{e(c)}</li>" for c in ch) + "</ol></li>" for n, q, ch in d["quiz"])
-    # 4 주간 성경공부
-    p4 = (f'<div class="meta"><span>{e(d["quiz_range"])}</span><span>목장 ______ 성명 ______ 점수 ____</span></div><ol class="quiz">{quiz}</ol>'
-          + '<h2>성경공부 · 목장 전도</h2>' + d["stats"])
+    # 4 주간 성경공부 (없는 주보는 칸을 비우고, 그 자리의 특별 예식이 있으면 그 이름을 쪽 제목으로)
+    p4 = (f'<div class="meta"><span>{e(d["quiz_range"])}</span><span>목장 ______ 성명 ______ 점수 ____</span></div><ol class="quiz">{quiz}</ol>' if d["quiz"] else "")
+    if d.get("p4_extra"):
+        p4 += rite_html(d["p4_extra"], with_title=bool(d["quiz"]))   # 쪽 제목과 겹치지 않게 제목은 한 번만
+    p4 += '<h2>성경공부 · 목장 전도</h2>' + d["stats"]
+    p4_title = "주간 성경공부" if d["quiz"] else (spaced(d["p4_extra"]["title"]) if d.get("p4_extra") else "성경공부 · 목장 전도")
     # 5 탈무드, 월중 행사, 예배시간 안내
     p5 = ((f'<h3 class="ctitle">{e(d["col_sub"])}</h3>' if d["col_sub"] else "")
           + "".join(f"<p class=\"col\">{e(x)}</p>" for x in d["col_body"])
@@ -334,7 +416,7 @@ def render(d):
     p6 = (news_html(d["news"])
           + '<h2>향기로운 예물</h2><div class="offer">' + "".join(f'<div class="ofr"><span class="pill p3">{e(k)}</span><p>{e(v)}</p></div>' for k, v in d["offerings"]) + "</div>"
           + '<h2>기도하는 선교지</h2><p class="missions">' + " · ".join(e(x) for x in d["missions"]) + "</p>")
-    pages = [cover, page(2, "주일 낮 예배", p2, d), page(3, "오후 찬양 예배", p3, d), page(4, "주간 성경공부", p4, d),
+    pages = [cover, page(2, "주일 낮 예배", p2, d), page(3, "오후 찬양 예배", p3, d), page(4, p4_title, p4, d),
              page(5, d["col_title"], p5, d), page(6, "교회 소식과 알림", p6, d)]
     return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>사천교회 주보 {e(d["date"])}</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -437,7 +519,7 @@ def parse_special(blocks):
 
 def spaced(t):
     """'성탄축하예배' → '성탄 축하 예배' (흔한 낱말만)."""
-    for w in ("축하", "새벽", "감사", "찬양", "송구영신", "기념"):
+    for w in ("축하", "새벽", "감사", "찬양", "송구영신", "기념", "은퇴"):
         t = t.replace(w, f" {w} ")
     t = re.sub(r"예배$", " 예배", t)
     return re.sub(r"\s+", " ", t).strip()
