@@ -1,5 +1,5 @@
 {
- "fail_streak": 1,
- "last_ok": null,
+ "fail_streak": 0,
+ "last_ok": "2026-12-25T12:20:04+09:00",
  "last_fail": "2026-12-25T12:18:24+09:00"
 }
