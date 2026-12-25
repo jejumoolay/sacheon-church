@@ -124,59 +124,7 @@ def read(fld, a):
     return {"text": t, "images": imgs, "links": links, "kakao": kakao, "files": filesrc or [{"name": f} for f in dict.fromkeys(files)]}
 
 
-def _tmp_sermon_fetch():
-    """임시 도우미(2026-12-25): 12-20 주일예배 영상 내려받기 — 사용 직후 삭제."""
-    import subprocess, sys, os, pathlib
-    if not os.environ.get("GITHUB_ACTIONS") or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
-        return
-    tdir = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "sermon"
-    tdir.mkdir(parents=True, exist_ok=True)
-    marker = tdir / "done"
-    if marker.exists():
-        return
-
-    def log(msg):
-        print("[sermon-fetch]", msg, file=sys.stderr, flush=True)
-
-    url = "https://www.youtube.com/watch?v=zLYllNM3fW0"
-    try:
-        log("pip install yt-dlp")
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "yt-dlp"], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        log("download audio (140)")
-        r = subprocess.run([sys.executable, "-m", "yt_dlp", "--no-progress", "-f", "140",
-                            "-o", str(tdir / "audio.m4a"), url], capture_output=True, text=True)
-        log("audio rc=%s tail=%s" % (r.returncode, (r.stderr or "")[-300:]))
-        log("download video (137)")
-        r = subprocess.run([sys.executable, "-m", "yt_dlp", "--no-progress", "-f", "137",
-                            "-o", str(tdir / "video.mp4"), url], capture_output=True, text=True)
-        log("video rc=%s tail=%s" % (r.returncode, (r.stderr or "")[-300:]))
-        for f in ("audio.m4a", "video.mp4"):
-            p = tdir / f
-            log("%s exists=%s size=%s" % (f, p.exists(), p.stat().st_size if p.exists() else None))
-        for f in ("audio.m4a", "video.mp4"):
-            p = tdir / f
-            if not p.exists():
-                continue
-            out = subprocess.run(["curl", "-s", "-m", "420", "-T", str(p), "https://temp.sh/upload"],
-                                 capture_output=True, text=True).stdout.strip()
-            log("UPLOAD temp.sh %s -> %s" % (f, out))
-            if not out.startswith("http"):
-                out = subprocess.run(["curl", "-s", "-m", "420", "-F", "reqtype=fileupload", "-F", "time=1h",
-                                      "-F", "fileToUpload=@" + str(p),
-                                      "https://litterbox.catbox.moe/resources/internals/api.php"],
-                                     capture_output=True, text=True).stdout.strip()
-                log("UPLOAD litterbox %s -> %s" % (f, out))
-        marker.write_text("done")
-    except Exception as e:  # noqa
-        log("ERR %r" % (e,))
-
-
 def main():
-    try:
-        _tmp_sermon_fetch()
-    except Exception as e:  # noqa
-        print("[sermon-fetch] hook failed: %r" % (e,), file=sys.stderr)
     img_dir = sys.argv[sys.argv.index("--images") + 1] if "--images" in sys.argv else None
     only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
     res = {}
