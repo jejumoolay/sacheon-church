@@ -12,7 +12,7 @@ python3 -I tools/sync.py /tmp/cafe.json
 `sync.py`가 `index.html`의 다음 세 줄과 `bulletins/` 폴더를 고칩니다. 손으로 고치지 마세요.
 
 - `const LIVE=` — 최신 "예배 실시간 방송" 유튜브 영상 `{id, date, name}` (name은 카페 제목에서 뽑은 예배 이름 — 성탄예배·주일예배·송구영신예배 …, 모달로 재생)
-- `const S=` — 최근 주일 말씀 8편 `[날짜, 제목, 본문, 영상 id, kind]` (kind `'k'`=카카오TV 클립, `'y'`=유튜브). 카페 `주일설교` 게시판 글과 `교회영상` 게시판의 지난 실시간 예배 유튜브 영상을 날짜순으로 합칩니다. 지금 `LIVE`로 걸린 영상은 빼고 날짜가 지난 것부터 최신순으로 쌓이며, 같은 날짜에 주일설교 글이 있으면 제목·본문이 있는 그 글을 보여 줍니다(영상 id 중복 제거).
+- `const S=` — 최근 주일 말씀 8편 `[날짜, 제목, 본문, 영상 id, kind]` (kind `'y'`=유튜브). **사천교회 공식 유튜브 채널 `@영천사천교회`(`UCjXFrmQLdjKzXfuDVWoE4QQ`)의 RSS**(`https://www.youtube.com/feeds/videos.xml?channel_id=UCjXFrmQLdjKzXfuDVWoE4QQ`)에서 받아 옵니다(2026-12-25 이무락님 지시 — 카페 `주일설교` 게시판 대신 유튜브). 영상 제목의 `|` 앞부분이 제목, 제목의 날짜(없으면 올린 날 한국 날짜)가 날짜, 설명의 `본문  …` 줄(없으면 제목 괄호 안 구절)이 본문이 됩니다. 지금 `LIVE`로 걸린 영상과 영상 id·날짜가 같은 것은 빼고, 이미 홈페이지에 있던 지난 항목은 RSS에 없는 날짜에 한해 뒤에 남깁니다. RSS를 읽지 못하면 S는 그대로 두고 `경고:`를 출력합니다.
 - `const B=` — 최근 두 달 주보. hwp 파일을 `bulletins/YYYY-MM-DD.hwp`로 받고, 두 달이 지난 파일은 지웁니다.
   받은 hwp는 `tools/jubo/build.py`가 1단 6쪽 PDF(가로 150mm × 세로 300mm, `bulletins/YYYY-MM-DD.pdf`)와 쪽 그림(`bulletins/YYYY-MM-DD/p1.jpg … p6.jpg`)으로 바꿉니다. 홈페이지 주보 창에서 날짜를 누르면 쪽 그림을 한 쪽씩 넘겨 보고, PDF ↓로 내려받습니다.
 
@@ -53,7 +53,7 @@ python3 -I tools/sync.py /tmp/live.json --live-only
 일요일 오전 10:30~11:30에는 5분마다 실시간 방송만 확인합니다(`cafe.py --only 9GKT`, `sync.py --live-only`).
 Claude 사용량은 들지 않습니다.
 
-- 자동으로 고치는 것: 실시간 방송(LIVE), 주일설교(S), 주보(B, bulletins/의 PDF·쪽 그림).
+- 자동으로 고치는 것: 실시간 방송(LIVE — 카페 교회영상 9GKT), 주일 말씀(S — 공식 유튜브 RSS), 주보(B — 카페 주보 게시판, `bulletins/`의 PDF·쪽 그림).
 - 앨범 팝업의 사진·동영상 목록(`AM`)은 매시간 `tools/album.py` 로 다시 읽습니다(카페 글에 사진을 더 올리거나 지우면 반영).
 - 고치지 않는 것: 교회소식(N), 앨범(G), 공지. 이것들은 일요일 Claude 예약작업이 맡습니다.
 - 새 글이 없으면 커밋하지 않습니다. 바뀌면 "자동 갱신: 카페 새 글 반영 (날짜 시각)" 으로 main에 푸시합니다.
