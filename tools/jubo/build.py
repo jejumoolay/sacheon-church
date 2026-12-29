@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """카페에 올라온 한글(hwp) 주보를 1단 6쪽 PDF(가로 150mm x 세로 300mm)로 만듭니다.
 성탄절처럼 주일 낮 예배 틀이 없는 2쪽 2단 낱장 주보는 표지 + 예배마다 한 쪽 + 교회 소식 쪽으로 만듭니다.
+송구영신예배처럼 제목 상자 없이 예배 순서 표로 시작하는 낱장 주보는 표지 + 예배 순서 쪽들 + 교독문·교회 소식 쪽으로 만듭니다.
 
   python3 tools/jubo/build.py bulletins/2026-12-13.hwp            # → bulletins/2026-12-13.pdf
   python3 tools/jubo/build.py 주보.hwp 결과.pdf --html 확인.html  # HTML도 함께 저장
@@ -429,10 +430,13 @@ STAFF_LABELS = ["담임목사", "위임목사", "원로목사", "은퇴목사", 
 
 
 def is_special(blocks):
-    """주일 낮 예배 틀이 없고, 제목 상자(G…) 아래 예배 순서 표가 있으면 특별 주보로 본다."""
+    """주일 낮 예배 틀이 없고, 제목 상자(G…) 아래 예배 순서 표가 있으면 특별 주보로 본다.
+    송구영신예배처럼 제목 상자 없이 예배 순서 표로 시작하는 양식도 특별 주보로 본다."""
     keys = [norm(b["text"]) for b in blocks if b["t"] == "p"]
     if any("주일낮예배" in k for k in keys):
         return False
+    if blocks and blocks[0]["t"] == "tbl":
+        return True
     return any(b["t"] == "p" and b["box"].startswith("G") and "예배" in norm(b["text"]) for b in blocks)
 
 
@@ -443,9 +447,58 @@ def nice_time(x):
     return x
 
 
+def spaced_section(t):
+    """'예배의부름' → '예배의 부름' 같은 예배 구분 제목."""
+    t = t.replace("의", "의 ").replace("과", "과 ")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def table_rows(t, header):
+    """제목 상자 없이 오는 예배 순서 표(송구영신예배 양식) → (시간들, 인도, [행, ...]).
+    행 = {'kind': 'section'|'item'|'para', 'name', 'mid', 'mid_lines', 'who', 'text'}"""
+    rows = grid(t)
+    lastcol = max(t["cols"] - 1, 0)
+    times, leader, out = [], "", []
+    for r in sorted(rows):
+        cells = rows[r]
+        txt = {c: [clean(x) for x in cells[c]["lines"] if clean(x)] for c in cells}
+        join = {c: " ".join(v).strip() for c, v in txt.items()}
+        cols = sorted(c for c in join if join[c])
+        if not cols:
+            continue
+        if header and r == 0 and not out:   # 맨 첫 칸 줄: 예배 날짜·시간, 인도
+            for c in sorted(cells):
+                for ln in cells[c]["lines"]:
+                    ln = clean(ln)
+                    if ln.startswith("인도"):
+                        leader = re.sub(r"^인도\s*[:：]\s*", "", ln)
+                    elif ln:
+                        times.append(ln)
+            continue
+        c0 = cells.get(0)
+        if len(cols) == 1 and c0 is not None and c0["cs"] >= t["cols"] and len(join[0]) > 15 and not join[0].startswith("*"):
+            out.append({"kind": "para", "text": join[0]})   # 참회의 기도·용서의 확신처럼 전체 폭으로 들어온 글
+            continue
+        name = join.get(0, "")
+        who = join.get(lastcol, "") if lastcol > 0 and lastcol in join else ""
+        mid_lines = [x for c in cols if c not in (0, lastcol) for x in txt[c] if x]
+        mid = " ".join(mid_lines)
+        if name.startswith("◉"):
+            out.append({"kind": "section", "name": spaced_section(name.lstrip("◉").strip()), "who": who})
+            continue
+        out.append({"kind": "item", "name": name, "mid": mid, "mid_lines": mid_lines, "who": who})
+    return times, leader, out
+
+
 def parse_special(blocks):
     d = {"services": [], "quotes": [], "news": [], "staff": [], "title": ""}
     txt = [PUA.sub("", b["text"]) if b["t"] == "p" else "" for b in blocks]
+    alltxt = []   # 문단과 표 칸 글자를 문서 순서대로 모은 것
+    for b in blocks:
+        if b["t"] == "p":
+            alltxt.append(PUA.sub("", b["text"]))
+        else:
+            alltxt.extend(PUA.sub("", x) for c in b["cells"] for x in c["lines"])
     for t in txt:
         m = re.search(r"제\s*(\d+)\s*주년.*?(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})", t)
         if m and "date" not in d:
@@ -456,11 +509,59 @@ def parse_special(blocks):
         m = re.match(r"^\s*축\s*\)\s*(.+)$", t)
         if m:
             d["title"] = "축 " + re.sub(r"\s+", "", m.group(1))
+    if "date" not in d:   # '제 N 주년' 줄이 없는 양식(송구영신예배): 예배 머리글의 날짜(예: 2026. 12. 31(목), 오후 9시)
+        for t in alltxt:
+            m = re.search(r"(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\(\s*[월화수목금토일]\s*\)", t)
+            if m:
+                d["date"] = f"{m.group(1)}.{int(m.group(2))}.{int(m.group(3))}"
+                break
     if "date" not in d:
         raise JuboError("특별 주보에서 '제 N 주년 … 날짜' 줄을 읽지 못했습니다")
-    i, n = 0, len(blocks)
+    if not d["title"]:   # '축)' 줄이 없는 양식은 본문의 예배 이름(송구영신예배 등)을 쓴다
+        for t in alltxt:
+            m = re.search(r"(송구영신|신년|성탄|부활|맥추|추수\s*감사|감사|개교회|창립|임직|은퇴|권사|장로|선교)\s*예배", t)
+            if m:
+                d["title"] = re.sub(r"\s+", "", m.group(0))
+                break
+    for k, b in enumerate(blocks):   # 뒤표지의 '2027년 교회표어'
+        if b["t"] == "p" and re.search(r"교회\s*표어", PUA.sub("", b["text"])):
+            d["motto_year"] = clean(b["text"])
+            lines = []
+            for nb in blocks[k + 1:k + 6]:
+                if nb["t"] != "p":
+                    break
+                tx = clean(nb["text"])
+                if not tx:
+                    continue
+                lines.append(tx)
+                if tx.endswith(")"):
+                    break
+            mt = " ".join(lines)
+            mm = re.match(r"^(.*?)\s*(\([^()]*\))\s*$", mt)
+            d["motto"], d["motto_ref"] = (mm.group(1).strip(), mm.group(2).strip()) if mm else (mt, "")
+            break
+    for t in alltxt:   # 앞표지의 VISION 문구
+        m = re.match(r"^\s*VISION[_\s]*(.+)$", t)
+        if m:
+            d["vision"] = re.sub(r"\s+", " ", clean(m.group(1))).strip()
+            break
+    i, n, free = 0, len(blocks), None
     while i < n:
         b = blocks[i]
+        if b["t"] == "tbl" and free is not None:   # 제목 상자 없이 이어지는 같은 예배의 다음 표 → 다음 쪽
+            _, _, rows = table_rows(b, False)
+            free["parts"].append(rows)
+            i += 1
+            continue
+        if b["t"] == "tbl" and not d["services"]:   # 제목 상자 없이 순서 표로 시작하는 예배(송구영신예배)
+            times, leader, rows = table_rows(b, True)
+            svc = {"title": d["title"], "leader": leader, "items": [], "notes": [], "parts": [rows],
+                   "times": [nice_time(re.sub(r"\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}\s*(?:\([월화수목금토일]\))?\s*,?\s*", "", x)) for x in times]}
+            d["services"].append(svc)
+            free = svc
+            i += 1
+            continue
+        free = None
         if b["t"] == "p" and b["box"].startswith("G"):
             title = clean(b["text"])
             key = norm(title)
@@ -477,10 +578,24 @@ def parse_special(blocks):
                     d["staff"].append((norm(parts[k]), who))
                 i = j + 1
                 continue
+            if "교독문" in key:   # 뒤표지 교독문 상자: 한 상자 안의 문단을 모은다
+                k, lines = i + 1, []
+                while k < n and blocks[k]["t"] == "p" and blocks[k]["box"] == b["box"]:
+                    lines.append(blocks[k]["text"])
+                    k += 1
+                d["reading"] = {"title": "교독문", "lines": lines}
+                i = k
+                continue
             if "소식" in key:
                 i += 1
-                while i < n and blocks[i]["t"] == "p" and not blocks[i]["box"]:
-                    tx = PUA.sub("", blocks[i]["text"]).strip()
+                nb = None
+                while i < n and blocks[i]["t"] == "p":
+                    bb = blocks[i]
+                    if nb is None:
+                        nb = bb["box"]
+                    if bb["box"] != nb:
+                        break
+                    tx = PUA.sub("", bb["text"]).strip()
                     if re.search(r"제\s*\d+\s*주년|창립\s*[:：]|^\s*축\s*\)", tx):
                         break
                     if re.match(r"^[◈◆◎■□▪•·※-]", tx) or not d["news"]:
@@ -525,6 +640,91 @@ def spaced(t):
     return re.sub(r"\s+", " ", t).strip()
 
 
+def tidy_name(n):
+    """'송구영신의 선 언'처럼 한 글자씩 띄어 들어온 순서 이름을 붙이고, 긴 줄표는 가운뎃점으로 바꾼다."""
+    n = re.sub(r"-{2,}", " · ", n)
+    n = re.sub(r"\s*·\s*$", "", n).strip()
+    out, buf = [], ""
+    for tok in n.split(" "):
+        if len(tok) == 1 and tok.isalpha():
+            buf += tok
+        else:
+            if buf:
+                out.append(buf)
+                buf = ""
+            out.append(tok)
+    if buf:
+        out.append(buf)
+    return " ".join(out)
+
+
+def rows_html(entries, times, leader):
+    """송구영신예배 양식의 순서 행 → HTML (◉ 구분 제목, 전체 폭 글, 합심 기도처럼 여러 줄인 칸 포함)."""
+    h = ['<div class="meta">', f'<span>{" · ".join(e(x) for x in times)}</span>' if times else "",
+         f'<span>인도 {e(leader)}</span>' if leader else "", "</div>"]
+    h.append('<table class="order ord2">')
+    for x in entries:
+        if x["kind"] == "section":
+            who = f'<em>{e(x["who"])}</em>' if x.get("who") else ""
+            h.append(f'<tr class="sec"><th colspan="3"><span>{e(x["name"])}</span>{who}</th></tr>')
+        elif x["kind"] == "para":
+            h.append(f'<tr class="par"><td colspan="3"><p class="pr">{e(x["text"])}</p></td></tr>')
+        else:
+            raw = x["name"]
+            star = raw.startswith("*")
+            nm = tidy_name(re.sub(r"^[◈◆]+\s*", "", raw.lstrip("*").strip()))
+            ml = x.get("mid_lines") or []
+            mid = x.get("mid") or ""
+            multi = len(ml) >= 2 and re.match(r"^1\.\s", ml[0])   # 합심 기도 1. 2. 3. …
+            longmid = (not multi) and len(mid) > 40                   # 송구영신의 선언 같은 긴 글
+            h.append(f'<tr><th>{"<i>*</i>" if star else ""}{e(nm)}</th>'
+                     + (f'<td>{e(mid)}</td>' if not multi and not longmid else "<td></td>")
+                     + f'<td class="who">{e(x.get("who") or "")}</td></tr>')
+            if multi:
+                items = []
+                for ln in ml:
+                    if re.match(r"^\d+\.\s", ln):
+                        items.append([re.sub(r"^\d+\.\s*", "", ln), []])
+                    elif items:
+                        items[-1][1].append(ln)
+                h.append('<tr class="par"><td colspan="3"><div class="topics">' + "".join(
+                    f'<div class="tp"><b>{e(a)}</b><p>{e(" ".join(b))}</p></div>' for a, b in items) + "</div></td></tr>")
+            elif longmid:
+                h.append(f'<tr class="par"><td colspan="3"><p class="pr">{e(mid)}</p></td></tr>')
+    h.append("</table>")
+    return "".join(h)
+
+
+def _reading_gap(m):
+    """교독문에서 줄 끝을 맞추느라 글자 사이에 넣은 여러 칸 공백.
+    앞 어절이 1~2글자면 낱말 중간이 끊긴 것(주님 앞|에, 우리의 걸|음을, 기대|하게, 앞|서)이라 붙이고,
+    3글자 이상이면 낱말 사이(기이한 | 일들을, 임마누엘의 | 하나님!, 통하여 | 홀로)라 한 칸으로 줄인다."""
+    pre = m.string[:m.start()].rstrip()
+    w = pre.split(" ")[-1] if pre else ""
+    return "" if len(w) <= 2 else " "
+
+
+def reading_html(lines):
+    """교독문 상자 → 인도자·회중 대화 HTML. 줄이 바뀌어 끊긴 글은 공백 없이 이어 붙인다."""
+    items = []
+    for ln in lines:
+        tx = clean(PUA.sub("", re.sub(r" {2,}", _reading_gap, ln)))
+        if not tx or norm(tx) == "교독문":
+            continue
+        m = re.match(r"^(인도자|회\s*중|다\s*함께)\s*[:：]\s*(.*)$", tx)
+        if m:
+            items.append([re.sub(r"\s+", "", m.group(1)), m.group(2).strip()])
+        elif items:
+            items[-1][1] += tx
+        else:
+            items.append(["", tx])
+    h = ['<div class="rdg">']
+    for lab, tx in items:
+        h.append(f'<div class="rd"><b>{e(lab)}</b><p>{e(tx)}</p></div>' if lab else f'<p class="rdt">{e(tx)}</p>')
+    h.append("</div>")
+    return "".join(h)
+
+
 def render_special(d):
     css = open(os.path.join(HERE, "jubo.css"), encoding="utf-8").read()
     y, mo, dd = d["date"].split(".")
@@ -534,37 +734,52 @@ def render_special(d):
     svc_rows = "".join(
         f'<div class="xsv"><span class="pill p1">{e(spaced(s["title"]))}</span><span>{e(" · ".join(s["times"]))}</span></div>'
         for s in d["services"])
+    vision = f'<div class="xvis">VISION · {e(d["vision"])}</div>' if d.get("vision") else ""
     quote = ""
     if d["quotes"]:
         h, body = d["quotes"][0]
         quote = f'<div class="xq"><div class="xqh">{e(h)}</div><p>{"<br>".join(e(x) for x in body)}</p></div>'
+    elif d.get("motto"):   # '축)' 글 대신 뒤표지 교회표어를 표지에 얹는다(송구영신예배)
+        ref = f'<br><span class="xref">{e(d["motto_ref"])}</span>' if d.get("motto_ref") else ""
+        quote = f'<div class="xq"><div class="xqh">{e(d.get("motto_year") or "교회표어")}</div><p>{e(d["motto"])}{ref}</p></div>'
+    founded = f'<div class="founded">교회창립 : {e(d["founded"])}</div>' if d.get("founded") else ""
+    anniv = f'<span>제 {e(d["anniv"])} 주년</span>' if d.get("anniv") else ""
     cover = f'''<section class="pg cover xmas">
 <div class="photo"><img src="cover.jpg" alt=""><div class="xshade"></div>
-<div class="founded">교회창립 : {e(d.get("founded", ""))}</div>
-<div class="issue"><span>제 {e(d.get("anniv", ""))} 주년</span><span>{e(y)}. {e(mo)}. {e(dd)} ({wd})</span></div>
+{founded}
+<div class="issue">{anniv}<span>{e(y)}. {e(mo)}. {e(dd)} ({wd})</span></div>
 <div class="xtitle">{e(d["title"] or spaced(d["services"][0]["title"]))}</div>
 {quote}</div>
 <div class="band"><img class="emb" src="emblem.png" alt=""><div class="den">대한예수교<span class="jang"><span>장</span><span>로</span><span>회</span></span></div><div class="nm">사천교회</div>
 <div class="pastor">위임목사 <b>정연태</b></div></div>
-<div class="xsvs">{svc_rows}</div></section>'''
-    total = 1 + len(d["services"]) + 1
-    pages = [cover]
-    for k, s in enumerate(d["services"]):
+<div class="xsvs">{svc_rows}{vision}</div></section>'''
+    pages_spec = []   # (쪽 제목, 본문 HTML, 시작 글자 크기)
+    for si, s in enumerate(d["services"]):
+        if s.get("parts"):   # 표로 들어온 예배(송구영신예배): 표 하나가 한 쪽
+            for pi, rows in enumerate(s["parts"]):
+                t = spaced(s["title"]) + (f" · {pi + 1}" if len(s["parts"]) > 1 else "")
+                pages_spec.append((t, rows_html(rows, s["times"], s["leader"]), 12.5))
+            continue
         body = order_html((s["times"], s["leader"], s["items"], s["notes"]))
-        if k == len(d["services"]) - 1 and len(d["quotes"]) > 1:
+        if si == len(d["services"]) - 1 and len(d["quotes"]) > 1:
             h, b = d["quotes"][1]
             body += f'<div class="xq in"><div class="xqh">{e(h)}</div><p>{"<br>".join(e(x) for x in b)}</p></div>'
-        elif k == len(d["services"]) - 1 and d["quotes"]:
+        elif si == len(d["services"]) - 1 and d["quotes"]:
             h, b = d["quotes"][0]
             body += f'<div class="xq in"><div class="xqh">{e(h)}</div><p>{"<br>".join(e(x) for x in b)}</p></div>'
-        pages.append(page(k + 2, spaced(s["title"]), body, d, total=total, label=label, fs=13))
+        pages_spec.append((spaced(s["title"]), body, 13))
     names = {"담임목사": "담임목사", "부목사": "부 목 사"}
     staff = "".join(
         f'<div class="ofr"><span class="pill {"p1" if lab.endswith("목사") else "p2" if lab.endswith("장로") else "p3"}">{e(names.get(lab, lab))}</span><p>{e(who)}</p></div>'
         for lab, who in d["staff"])
-    last = (news_html(["◆" + x if False else x for x in d["news"]]).replace('<ul class="news">', '<ul class="news xnews">')
-            + ('<h2>교회를 섬기는 분들</h2><div class="offer xstaff">' + staff + "</div>" if staff else ""))
-    pages.append(page(total, "교회 소식", last, d, total=total, label=label, fs=12.5))
+    news = news_html(d["news"]).replace('<ul class="news">', '<ul class="news xnews">')
+    staff_html = ('<h2>교회를 섬기는 분들</h2><div class="offer xstaff">' + staff + "</div>") if staff else ""
+    if d.get("reading"):   # 뒤표지 양식: 교독문 아래 교회 소식
+        pages_spec.append(("교독문 · 교회 소식", reading_html(d["reading"]["lines"]) + "<h2>교회 소식</h2>" + news + staff_html, 11))
+    else:
+        pages_spec.append(("교회 소식", news + staff_html, 12.5))
+    total = 1 + len(pages_spec)
+    pages = [cover] + [page(k + 2, t, b, d, total=total, label=label, fs=fs) for k, (t, b, fs) in enumerate(pages_spec)]
     xcss = """
 .xmas .xshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,12,.55) 0%,rgba(20,8,12,.15) 38%,rgba(20,8,12,0) 55%,rgba(20,8,12,.55) 100%)}
 .xmas .issue{background:#9b1c2c}
@@ -583,6 +798,22 @@ def render_special(d):
 .xstaff .ofr{display:flex;gap:.8em;align-items:flex-start;margin-bottom:.7em}
 .xstaff .pill{min-width:6.6em;font-size:.82em}
 .xstaff p{margin:0;line-height:1.55}
+.xref{font-size:.62em;font-weight:500;opacity:.9;letter-spacing:0}
+.xvis{font-size:9.5pt;font-weight:500;color:#8a6a58;letter-spacing:.5px}
+.ord2 th{width:29%;white-space:normal}
+.ord2 td.who{width:18%}
+.ord2 tr.sec th{width:auto;background:#f3e9e2;color:#6f3527;border-bottom:none;border-radius:1.2mm;padding:.3em .6em;font-size:1.04em;letter-spacing:1px}
+.ord2 tr.sec th em{float:right;font-style:normal;font-weight:500;font-size:.8em;color:#7a5a4a;letter-spacing:0}
+.ord2 tr.par td{padding:0 0 .55em;border-bottom:none}
+.ord2 .pr{margin:.15em 0 .75em;padding:.55em .7em .5em .85em;border-left:.8mm solid #d9b9a8;background:#faf3ec;text-align:justify;line-height:1.6;font-size:.92em}
+.ord2 .topics{margin:.15em 0 .7em;padding:.5em .75em .25em .85em;border-left:.8mm solid #d9b9a8;background:#faf3ec}
+.ord2 .tp{margin-bottom:.4em}
+.ord2 .tp b{display:block;color:#6f3527;font-size:.95em}
+.ord2 .tp p{margin:.05em 0 0;text-align:justify;line-height:1.55;font-size:.93em}
+.rdg .rd{display:flex;gap:.7em;padding:.36em 0;border-bottom:.2mm dotted #cdb7aa;align-items:baseline}
+.rdg .rd b{flex:none;width:3.1em;color:#6f3527;font-weight:700;font-size:.93em}
+.rdg .rd p{margin:0;text-align:justify;line-height:1.55}
+.rdg .rdt{margin:.4em 0}
 """
     return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>{e(label)} {e(d["date"])}</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">

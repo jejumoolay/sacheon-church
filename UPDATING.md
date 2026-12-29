@@ -15,6 +15,7 @@ python3 -I tools/sync.py /tmp/cafe.json
 - `const S=` — 최근 주일 말씀 8편 `[날짜, 제목, 본문, 영상 id, kind]` (kind `'y'`=유튜브). **사천교회 공식 유튜브 채널 `@영천사천교회`(`UCjXFrmQLdjKzXfuDVWoE4QQ`)의 RSS**(`https://www.youtube.com/feeds/videos.xml?channel_id=UCjXFrmQLdjKzXfuDVWoE4QQ`)에서 받아 옵니다(2026-12-25 이무락님 지시 — 카페 `주일설교` 게시판 대신 유튜브). 영상 제목의 `|` 앞부분이 제목, 제목의 날짜(없으면 올린 날 한국 날짜)가 날짜, 설명의 `본문  …` 줄(없으면 제목 괄호 안 구절)이 본문이 됩니다. 지금 `LIVE`로 걸린 영상과 영상 id·날짜가 같은 것은 빼고, 이미 홈페이지에 있던 지난 항목은 RSS에 없는 날짜에 한해 뒤에 남깁니다. RSS를 읽지 못하면 S는 그대로 두고 `경고:`를 출력합니다.
 - `const B=` — 최근 두 달 주보. hwp 파일을 `bulletins/YYYY-MM-DD.hwp`로 받고, 두 달이 지난 파일은 지웁니다.
   받은 hwp는 `tools/jubo/build.py`가 1단 6쪽 PDF(가로 150mm × 세로 300mm, `bulletins/YYYY-MM-DD.pdf`)와 쪽 그림(`bulletins/YYYY-MM-DD/p1.jpg … p6.jpg`)으로 바꿉니다. 홈페이지 주보 창에서 날짜를 누르면 쪽 그림을 한 쪽씩 넘겨 보고, PDF ↓로 내려받습니다.
+  파일 날짜는 카페 글 제목의 날짜 → 성탄 주보는 그해 12월 25일 → 송구영신예배 주보는 그해 12월 31일(제목에 날짜가 없으면 올린 날 다음 주일). 송구영신예배 주보를 다음 주일(1월 3일)로 잡으면 그날 정기주보와 파일 이름이 겹쳐 정기주보가 내려받아지지 않기 때문입니다.
 
 ### 주보 PDF (`tools/jubo/`)
 - 필요한 것: `pip install olefile`, node의 playwright(크로미움), 글꼴은 Google Fonts(Noto Sans KR)에서 받습니다.
@@ -22,6 +23,7 @@ python3 -I tools/sync.py /tmp/cafe.json
 - 표지 사진은 `tools/jubo/cover.jpg`(글자를 지운 사진), 교단 마크는 `tools/jubo/emblem.png`입니다. 표지 글자(창립일, 주년·호, 날짜, 표어, 섬기는 분들)는 그 주 hwp에서 읽어 얹습니다.
 - 디자인은 `jubo.css`, 쪽 구성과 내용 정리는 `build.py`, PDF 찍기는 `render.js`(쪽에 넘치면 글자를 줄여 맞춤)입니다.
 - 주보 틀이 크게 바뀌어 제목을 찾지 못하거나 한 쪽에 들어가지 않으면 변환을 멈춥니다. 그때 `sync.py`는 그 주를 hwp 링크로 두고 `경고: …`를 출력합니다. 이 경고가 나오면 문제로 보고 알립니다.
+- 특별 주보 두 가지 양식(표지 + 예배 순서 쪽 + 소식 쪽): ① 성탄절처럼 제목 상자(`성 탄 축 하 예 배`) 아래 순서 표가 오는 2쪽 2단 낱장은 `제 N 주년 … 날짜` 줄과 `축)` 글자를 읽어 표지에 얹습니다. ② 송구영신예배처럼 제목 상자 없이 예배 순서 표로 시작하고 뒤표지에 교독문·교회표어가 있는 낱장은 표지(날짜는 예배 머리글의 `2026. 12. 31(목), 오후 9시`, 표어는 뒤표지의 `2027년 교회표어`) + 순서 표마다 한 쪽 + `교독문 · 교회 소식` 한 쪽으로 만듭니다. 어느 양식이든 매주 hwp 내용을 보고 자동으로 고르며, 다음 주에 정기 6쪽 주보가 올라오면 그대로 정기 양식(`parse`)으로 만듭니다.
 - 확인: `python3 tools/jubo/build.py bulletins/날짜.hwp /tmp/t.pdf --html /tmp/t.html`
 
 ### 실시간 방송만 다시 확인 (일요일 오전 예약작업)

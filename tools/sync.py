@@ -53,8 +53,8 @@ def next_sunday(d):
 
 
 def bulletin_day(a):
-    """주보 날짜: 제목의 날짜(2026.12.20) → 없고 '성탄'이 들어가면 그해 12월 25일 → 아니면 올린 날 다음 주일.
-    (성탄 주보를 다음 주일로 잡으면 같은 날짜의 송년주일 주보와 겹쳐 내려받지 못하게 됨)"""
+    """주보 날짜: 제목의 날짜(2026.12.20) → 없고 '성탄'이 들어가면 그해 12월 25일 →
+    '송구영신'이 들어가면 그해 12월 31일(송구영신예배; 다음 주일로 잡으면 1월 3일 정기주보와 겹침) → 아니면 올린 날 다음 주일."""
     m = re.search(r"(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})", a["title"])
     p = posted(a)
     if m:
@@ -67,6 +67,8 @@ def bulletin_day(a):
     if "성탄" in a["title"]:
         y = re.search(r"(\d{4})\s*년", a["title"])
         return dt.date(int(y.group(1)) if y else p.year, 12, 25)
+    if "송구영신" in a["title"]:
+        return dt.date(p.year if p.month == 12 else p.year - 1, 12, 31)
     return next_sunday(p)
 
 
