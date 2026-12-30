@@ -254,7 +254,7 @@ td.place{color:var(--mute);font-size:14px}
 .arrows{display:flex;gap:8px}
 .arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
 .arrows button:focus-visible{outline:3px solid var(--sky)}
-.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.rail{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
 .rail figure{flex:0 0 min(78%,440px);margin:0;scroll-snap-align:start}
 .rail img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--stone)}
 .rail figcaption{font-size:15px;margin-top:10px}
@@ -265,7 +265,7 @@ td.place{color:var(--mute);font-size:14px}
 .subhead small{font-size:14px;font-weight:500;color:var(--mute)}
 .subhead[hidden],.bbsalbum[hidden]{display:none}
 .subcafe{margin-top:2px}
-.brail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
+.brail{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
 .bcard{flex:0 0 min(44%,240px);display:block;text-decoration:none;background:var(--stone);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-snap-align:start;color:inherit}
 .bcard:hover{border-color:var(--brick)}
 .bcard .bwrap{position:relative;display:block}
@@ -518,6 +518,9 @@ header{background:rgba(32,14,10,.86);-webkit-backdrop-filter:blur(14px) saturate
 @keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
 .reveal{opacity:0;transform:perspective(1000px) translateY(46px) rotateX(16deg);transform-origin:50% 100%;transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
+/* 앨범 가로 스크롤 띠 안의 카드: 아래로 46px 내려오는 변형이 띠 밖으로 넘쳐 세로 스크롤이 생기지 않도록 세로 이동 없이 기울기만으로 나타남 */
+.rail figure.reveal{transform:perspective(1000px) rotateX(16deg)}
+.rail figure.reveal.in{transform:none}
 .tilt{position:relative;transform-style:preserve-3d;will-change:transform}
 .tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.32),transparent 55%);opacity:0;transition:opacity .3s;z-index:3}
 .tilting::after{opacity:1}
