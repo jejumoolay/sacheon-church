@@ -13,12 +13,15 @@
                    지난 항목은 RSS에 없는 날짜에 한해 뒤에 남긴다. 최신순 8편.
                    RSS를 읽지 못하면 S는 그대로 두고 '경고:'를 출력한다.
   const B=[...];   최근 두 달 주보 [주일 날짜, 파일 경로, 쪽 그림 수(bulletins/날짜/p1.jpg …, 없으면 0)]
+  이번 주 교회소식  #news 카드의 날짜·제목(주일 이름)·테마(.theme)와 const N=[...] [분류('알림'|'모임'|'공지'), 내용]
+                   가장 최근 주일 정기 주보(build.py의 parse 결과 'news')에서 뽑는다. 지금 홈페이지에 걸린 소식 날짜보다
+                   새 주보일 때만 바꾸고, 주보에서 잘 읽지 못하면(특별 주보·양식 변경 등) 기존 소식을 그대로 둔다.
 주보 hwp 파일은 bulletins/YYYY-MM-DD.hwp로 내려받아 tools/jubo/build.py로 1단 6쪽 PDF(YYYY-MM-DD.pdf)를 만들고,
 홈페이지에서는 PDF를 내려받게 합니다. PDF 변환에 실패하면 그 주는 hwp를 그대로 걸고 "경고: …"를 출력합니다.
 두 달보다 오래된 파일은 지웁니다.
 바뀐 것이 있으면 "changed"를, 없으면 "unchanged"를 출력합니다.
 """
-import ast, datetime as dt, json, os, re, shutil, subprocess, sys
+import ast, datetime as dt, html, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
@@ -192,6 +195,140 @@ def replace_line(s, name, value):
     return new
 
 
+# ---------- 이번 주 교회소식 (주일 정기 주보 → #news 카드 · const N) ----------
+NEWS_CARD = re.compile(
+    r'(<article class="card">\s*<div class="date">)[^<]*(</div>\s*<h3>)[^<]*(</h3>\s*<div class="theme">)[^<]*'
+    r'(</div>\s*<ul class="nlist" id="nlist"></ul>)')
+NEWS_DATE = re.compile(r'<article class="card">\s*<div class="date">(\d{4})년 (\d{1,2})월 (\d{1,2})일 주일</div>')
+GATHER = re.compile(r"(기도회|예배|인사회|모임|총회|수련회|회의|행사|예식)$")
+
+
+def sunday_title(text):
+    """'신년주일, 예배 시 성찬식이 있습니다 …' → '신년주일' (예배 머리글의 주일 이름). 못 뽑으면 None."""
+    m = re.match(r"^(.+?)(?:입니다|,|\.|\(|$)", text.strip())
+    t = re.sub(r"\s*입니다$", "", (m.group(1) if m else text).strip()).strip()
+    if 2 <= len(t) <= 20 and re.fullmatch(r"[가-힣A-Za-z0-9· ]+", t) and ("주일" in t or t.endswith("절") or t.endswith("예배")):
+        return t
+    return None
+
+
+def split_label(body):
+    """소식 줄의 '이름: 내용'을 ('이름', '내용')으로 나눈다. 괄호 안이나 시각(6:30)의 콜론은 쓰지 않는다."""
+    depth = 0
+    for i, ch in enumerate(body):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch in ":：" and depth == 0:
+            if 0 < i < len(body) - 1 and body[i - 1].isdigit() and body[i + 1].isdigit():
+                continue
+            lab, rest = body[:i].strip(), body[i + 1:].strip()
+            if 1 <= len(lab) <= 20 and rest and not re.search(r'[()“”"\']', lab):
+                return lab, rest
+            return None
+    return None
+
+
+def bulletin_news(d, sun):
+    """build.parse() 결과(d) → {'title','theme','items': [[분류, 내용], …]}.
+
+    주보 6쪽 '환영' 다음의 한 달 주제(*로 시작)가 테마, 그 뒤 ◆예 배/◆알 림/◆모 임 머리글과 ▪ 항목이 소식이다.
+    머리글의 '예배/알림'은 '알림', '모임'은 '모임'으로 두고, 항목 이름이 기도회·예배·인사회 등 모이는 일로 끝나면 '모임'으로 한다.
+    '이름: 내용' 꼴은 홈페이지 소식에 맞게 '이름 — 내용'으로 쓴다. 줄이 넘어간 항목은 앞 항목에 이어 붙인다.
+    주보 날짜가 sun과 다르거나, 테마·주일 이름·항목 중 하나라도 못 얻으면 None(기존 소식을 그대로 둠).
+    """
+    if d.get("date") != f"{sun.year}.{sun.month}.{sun.day}":
+        return None
+    lines = [re.sub(r"\s+", " ", x).strip() for x in d.get("news", []) if x and x.strip()]
+    ti = next((i for i, x in enumerate(lines) if x.startswith("*")), None)
+    if ti is None:
+        return None
+    theme = re.sub(r"\s*\(월별[^)]*\)\s*$", "", lines[ti][1:].strip()).strip()  # '월별 주제별 내용은 로비 현수막' 안내는 뺀다
+    items, title, cur = [], None, "알림"
+    for raw in lines[ti + 1:]:
+        m = re.match(r"^([^0-9A-Za-z가-힣(“\"'‘\s]+)\s*(.*)$", raw)
+        mark, body = (m.group(1), m.group(2).strip()) if m else ("", raw)
+        if not body:
+            continue
+        if "◆" in mark:  # ◆예 배:/◆알 림:/◆모 임: 머리글
+            hm = re.match(r"^([가-힣](?:\s*[가-힣]){0,2})\s*[:：]\s*(.*)$", body)
+            head = re.sub(r"\s+", "", hm.group(1)) if hm else ""
+            if head in ("예배", "알림", "모임", "공지"):
+                rest = hm.group(2).strip()
+                cur = {"모임": "모임", "공지": "공지"}.get(head, "알림")
+                if head == "예배" and rest and title is None:
+                    title = sunday_title(rest)
+                if not rest:
+                    continue
+                body = rest
+        if not mark:  # 기호 없이 이어지는 줄은 앞 항목에 붙인다
+            if items:
+                items[-1][1] += " " + body
+            continue
+        lm = split_label(body)
+        cat = "모임" if lm and GATHER.search(re.sub(r"\s+", "", lm[0])) else cur
+        items.append([cat, f"{lm[0]} — {lm[1]}" if lm else body])
+    if not title:  # 예배 머리글에 주일 이름이 없으면 월중 행사 'N(주):이름'에서 찾는다
+        for ev in d.get("events", []):
+            em = re.match(rf"^{sun.day}\(주\)\s*[:：]\s*([^,]+)", ev)
+            if em:
+                title = sunday_title(em.group(1))
+                break
+    if not (theme and title and items):
+        return None
+    return {"title": title, "theme": theme, "items": items}
+
+
+def jsq(v):
+    """index.html의 const N처럼 홑따옴표를 쓰는 한 줄짜리 JS 문자열. 홑따옴표와 '<'는 이스케이프해서 안전하게."""
+    s = json.dumps(v, ensure_ascii=False)[1:-1].replace('\\"', '"').replace("'", "\\'").replace("<", "\\u003c")
+    return "'" + s + "'"
+
+
+def news_date(s):
+    """index.html #news 카드에 지금 걸린 소식 날짜(없으면 None)."""
+    m = NEWS_DATE.search(s)
+    return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def apply_news(s, sun, news):
+    """#news 카드의 날짜·제목·테마와 const N= 줄을 바꾼다. 카드나 N 줄을 못 찾으면 None."""
+    if not NEWS_CARD.search(s):
+        return None
+    day = html.escape(f"{sun.year}년 {sun.month}월 {sun.day}일 주일")
+    s = NEWS_CARD.sub(lambda m: m.group(1) + day + m.group(2) + html.escape(news["title"]) + m.group(3)
+                      + html.escape(news["theme"]) + m.group(4), s, count=1)
+    nval = "[" + ", ".join("[" + ", ".join(jsq(v) for v in item) + "]" for item in news["items"]) + "]"
+    s, n = re.subn(r"const N=\[.*?\];\n", lambda _: f"const N={nval};\n", s, count=1)
+    return s if n == 1 else None
+
+
+def latest_bulletin_news(arts, newest):
+    """가장 최근 주일 정기 주보에서 소식을 뽑는다. (날짜, 소식) 또는 (날짜, None, 이유)."""
+    sundays = sorted((bulletin_day(a) for a in arts
+                      if bulletin_day(a).weekday() == 6 and (newest - bulletin_day(a)).days <= DAYS), reverse=True)
+    if not sundays:
+        return None, None, ""
+    sun = sundays[0]
+    hwp = os.path.join(BDIR, f"{sun.isoformat()}.hwp")
+    if not os.path.exists(hwp):
+        return sun, None, "hwp 파일이 없음"
+    try:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "jubo", "build.py"), hwp, "--news-json"],
+                           capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            lines = [x for x in r.stderr.strip().splitlines() if x.strip()]
+            return sun, None, lines[-1] if lines else f"build.py 종료 코드 {r.returncode}"
+        data = json.loads(r.stdout)   # 특별 주보면 null
+    except Exception as ex:  # olefile 없음·주보 양식 변경 등 — 기존 소식을 그대로 둔다
+        return sun, None, f"{type(ex).__name__}: {ex}"
+    if data is None:
+        return sun, None, "특별 주보(정기 주보가 아님)"
+    news = bulletin_news(data, sun)
+    return sun, news, "" if news else "주보에서 주일 이름·테마·소식 항목을 다 얻지 못함"
+
+
 def main():
     d = json.load(open(sys.argv[1], encoding="utf-8"))
     s0 = s = open(INDEX, encoding="utf-8").read()
@@ -265,6 +402,21 @@ def main():
                 full = os.path.join(BDIR, old)
                 shutil.rmtree(full) if os.path.isdir(full) else os.remove(full)
         s = replace_line(s, "B", js(B))
+
+        # 이번 주 교회소식: 가장 최근 주일 정기 주보에서 읽어 소식 카드에 걸고, 지금 건 소식보다 새 주보일 때만 바꾼다
+        sun, news, why = latest_bulletin_news(arts, newest)
+        if sun:
+            cur = news_date(s)
+            if cur is not None and sun <= cur:
+                pass
+            elif news is None:
+                print(f"교회소식: {sun.isoformat()} 주보에서 소식을 읽지 못해 그대로 두었습니다({why})")
+            else:
+                ns = apply_news(s, sun, news)
+                if ns is None:
+                    print(f"교회소식: index.html에서 소식 카드나 const N= 줄을 찾지 못해 그대로 두었습니다")
+                else:
+                    s = ns
 
     if s != s0:
         open(INDEX, "w", encoding="utf-8").write(s)

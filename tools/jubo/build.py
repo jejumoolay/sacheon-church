@@ -6,6 +6,7 @@
   python3 tools/jubo/build.py bulletins/2026-12-13.hwp            # → bulletins/2026-12-13.pdf
   python3 tools/jubo/build.py 주보.hwp 결과.pdf --html 확인.html  # HTML도 함께 저장
   python3 tools/jubo/build.py 주보.hwp 결과.pdf --pages 폴더      # 홈페이지에서 넘겨 보는 쪽 그림 p1.jpg … p6.jpg
+  python3 tools/jubo/build.py 주보.hwp --news-json               # 정기 주보의 소식 줄·월중 행사·날짜를 JSON으로 (특별 주보면 null)
 
 쪽 구성
   1 표지 (사진, 표어, 섬기는 분들)       2 주일 낮 예배 + 예배 봉사위원
@@ -820,8 +821,28 @@ def render_special(d):
 <style>{css}{xcss}</style></head><body>{"".join(pages)}</body></html>'''
 
 
+def news_json(src):
+    """홈페이지 '이번 주 교회소식' 자동 갱신(tools/sync.py)에 쓸 정기 주보의 소식 자료.
+    정기 6장 주보면 {'date','news','events'}, 특별 주보(성탄·송구영신 등)면 None."""
+    blocks = extract(src)
+    if is_special(blocks):
+        return None
+    d = parse(blocks)
+    return {"date": d["date"], "news": d["news"], "events": d["events"]}
+
+
 def main():
     args = sys.argv[1:]
+    if "--news-json" in args:   # python3 tools/jubo/build.py 주보.hwp --news-json → JSON 한 줄
+        k = args.index("--news-json")
+        src = args[k + 1] if k + 1 < len(args) else args[0]
+        try:
+            d = news_json(src)
+        except JuboError as ex:
+            print(f"주보에서 교회소식을 읽지 못했습니다({os.path.basename(src)}): {ex}", file=sys.stderr)
+            sys.exit(2)
+        sys.stdout.buffer.write((json.dumps(d, ensure_ascii=False) + "\n").encode("utf-8"))
+        return
     hp = None
     if "--html" in args:
         k = args.index("--html")
